@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudyRAG — Accueil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="home">
+
+<div id="sidebar-root"></div>
+
+<div class="main">
+  <div class="page-scroll">
+    <div class="home-header">
+      <div class="home-greeting">Bonjour 👋</div>
+      <div class="home-sub">Que souhaitez-vous réviser aujourd'hui ?</div>
+    </div>
+
+    <div class="home-body">
+
+      <!-- Statistiques -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon blue"><i class="fa-solid fa-folder-open"></i></div>
+          <div>
+            <div class="stat-val" id="stat-groupes">—</div>
+            <div class="stat-lbl">Groupes créés</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon green"><i class="fa-solid fa-file-circle-check"></i></div>
+          <div>
+            <div class="stat-val" id="stat-docs">—</div>
+            <div class="stat-lbl">Documents</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple"><i class="fa-solid fa-comments"></i></div>
+          <div>
+            <div class="stat-val" id="stat-questions">—</div>
+            <div class="stat-lbl">Questions posées</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Groupes récents -->
+      <div>
+        <div class="section-head">
+          <div class="section-title">Groupes récents</div>
+          <a class="link-btn" href="groupes.html">Voir tous →</a>
+        </div>
+        <div id="recent-groups"><div class="loading-row"><span class="spinner"></span> Chargement…</div></div>
+      </div>
+
+      <!-- Activité récente -->
+      <div>
+        <div class="section-head">
+          <div class="section-title">Activité récente</div>
+        </div>
+        <div id="activity-list"><div class="loading-row"><span class="spinner"></span> Chargement…</div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script src="sidebar.js"></script>
+<script>
+  const ICONS = {
+    rgroup: 'fa-book',
+  };
+
+  function renderGroups(groupes) {
+    const box = document.getElementById('recent-groups');
+    if (!groupes.length) {
+      box.innerHTML = `
+        <div class="empty-state small">
+          <div class="empty-icon"><i class="fa-solid fa-folder-plus"></i></div>
+          <h3>Aucun groupe</h3>
+          <p>Créez un groupe pour ranger vos documents par matière, puis discutez avec l'assistant.</p>
+          <a class="btn-primary" href="groupes.html"><i class="fa-solid fa-plus"></i> Créer un groupe</a>
+        </div>`;
+      return;
+    }
+    const grid = document.createElement('div');
+    grid.className = 'recent-groups';
+    groupes.slice(0, 6).forEach((g) => {
+      const color = colorForId(g.id);
+      const card = document.createElement('div');
+      card.className = 'rgroup-card';
+      card.tabIndex = 0;
+      card.innerHTML = `
+        <div class="rgroup-accent" style="background:${color}"></div>
+        <div class="rgroup-icon" style="background:${tint(color)};color:${color}"><i class="fa-solid fa-book"></i></div>
+        <div class="rgroup-name">${escapeHtml(g.nom)}</div>
+        <div class="rgroup-meta">${g.description ? escapeHtml(g.description) : 'Créé le ' + (formatDate(g.created_at) || '—')}</div>
+        <div class="rgroup-footer">
+          <div class="rgroup-docs"><i class="fa-regular fa-file"></i> ${g.nb_documents || 0} document${(g.nb_documents || 0) > 1 ? 's' : ''}</div>
+          <div class="rgroup-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+        </div>`;
+      const open = () => openGroupWorkspace(g.id, g.nom);
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+      grid.appendChild(card);
+    });
+    box.innerHTML = '';
+    box.appendChild(grid);
+  }
+
+  function renderActivity(historique, groupesById) {
+    const box = document.getElementById('activity-list');
+    const questions = historique.filter((m) => m.role === 'user').reverse().slice(0, 6);
+    if (!questions.length) {
+      box.innerHTML = `
+        <div class="empty-state small">
+          <div class="empty-icon"><i class="fa-regular fa-comments"></i></div>
+          <h3>Pas encore de questions</h3>
+          <p>Vos échanges avec l'assistant apparaîtront ici.</p>
+        </div>`;
+      return;
+    }
+    const list = document.createElement('div');
+    list.className = 'activity-list';
+    questions.forEach((m) => {
+      const g = groupesById[m.groupe_id];
+      const item = document.createElement('div');
+      item.className = 'activity-item';
+      item.tabIndex = 0;
+      item.innerHTML = `
+        <div class="activity-q-icon"><i class="fa-solid fa-message"></i></div>
+        <div class="activity-body">
+          <div class="activity-q">${escapeHtml(m.contenu)}</div>
+          <div class="activity-meta">${escapeHtml(formatDate(m.created_at))}</div>
+        </div>
+        ${g ? `<div class="activity-tag">${escapeHtml(g.nom)}</div>` : ''}`;
+      if (g) {
+        const open = () => openGroupWorkspace(g.id, g.nom);
+        item.addEventListener('click', open);
+        item.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+      }
+      list.appendChild(item);
+    });
+    box.innerHTML = '';
+    box.appendChild(list);
+  }
+
+  async function init() {
+    let groupes = [];
+    try {
+      groupes = await StudyAPI.groupes.list();
+    } catch (e) {
+      toast(e.message, 'error');
+      document.getElementById('recent-groups').innerHTML =
+        `<div class="empty-state small"><div class="empty-icon"><i class="fa-solid fa-plug-circle-xmark"></i></div><h3>Connexion impossible</h3><p>${escapeHtml(e.message)}</p></div>`;
+      document.getElementById('activity-list').innerHTML = '';
+      document.getElementById('stat-groupes').textContent = '0';
+      document.getElementById('stat-docs').textContent = '0';
+      document.getElementById('stat-questions').textContent = '0';
+      return;
+    }
+
+    // Stats
+    const totalDocs = groupes.reduce((s, g) => s + (g.nb_documents || 0), 0);
+    document.getElementById('stat-groupes').textContent = groupes.length;
+    document.getElementById('stat-docs').textContent = totalDocs;
+
+    renderGroups(groupes);
+
+    const groupesById = {};
+    groupes.forEach((g) => { groupesById[g.id] = g; });
+
+    // Historique global pour l'activité + le compteur de questions
+    try {
+      const { historique } = await StudyAPI.historique.get();
+      const nbQuestions = historique.filter((m) => m.role === 'user').length;
+      document.getElementById('stat-questions').textContent = nbQuestions;
+      renderActivity(historique, groupesById);
+    } catch (e) {
+      document.getElementById('stat-questions').textContent = '0';
+      document.getElementById('activity-list').innerHTML =
+        `<div class="empty-state small"><div class="empty-icon"><i class="fa-regular fa-comments"></i></div><h3>Activité indisponible</h3><p>${escapeHtml(e.message)}</p></div>`;
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>

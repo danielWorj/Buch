@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudyRAG — Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="search">
+
+<div id="sidebar-root"></div>
+
+<div class="main">
+  <div class="workspace" id="workspace">
+
+    <!-- ═══ PANNEAU DOCUMENTS ═══ -->
+    <div class="docs-panel">
+      <div class="panel-header">
+        <div class="panel-title"><i class="fa-solid fa-folder-tree" style="color:var(--blue-400)"></i> Documents</div>
+        <div class="upload-zone" id="upload-zone" tabindex="0" role="button">
+          <div class="upload-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+          <div class="upload-text">Cliquer ou glisser-déposer</div>
+          <div class="upload-hint">PDF, DOCX, PPTX, TXT · max 50 Mo</div>
+          <input type="file" id="file-input" style="display:none" multiple accept=".pdf,.docx,.pptx,.txt" />
+        </div>
+      </div>
+
+      <div class="docs-list">
+        <div class="docs-list-header">
+          <div class="breadcrumb">
+            <span>Groupes</span>
+            <span style="color:var(--gray-300);margin:0 2px">›</span>
+            <span class="crumb-current" id="crumb-group">—</span>
+          </div>
+          <button class="btn-add" id="btn-add-doc"><i class="fa-solid fa-plus"></i> Ajouter</button>
+        </div>
+        <div class="docs-cards" id="docs-cards">
+          <div class="loading-row"><span class="spinner"></span> Chargement…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PANNEAU CHAT ═══ -->
+    <div class="chat-panel">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div class="ai-avatar"><i class="fa-solid fa-robot"></i></div>
+          <div>
+            <div class="ai-name">Assistant IA</div>
+            <div class="ai-status"><div class="status-dot"></div>RAG actif</div>
+          </div>
+        </div>
+        <div class="chat-header-right">
+          <button class="icon-btn" id="btn-quiz" title="Générer un quiz"><i class="fa-solid fa-circle-question"></i></button>
+          <button class="icon-btn" id="btn-reload" title="Recharger la conversation"><i class="fa-solid fa-rotate-right"></i></button>
+        </div>
+      </div>
+
+      <div class="group-bar">
+        <i class="fa-solid fa-folder" style="color:var(--blue-400);font-size:12px"></i>
+        Groupe actif :&nbsp;<strong id="active-group-label">—</strong>
+        <select class="group-bar-select" id="group-select" title="Changer de groupe"></select>
+      </div>
+
+      <div class="chat-messages" id="chat-messages"></div>
+
+      <div class="chat-input-area">
+        <div class="chat-input-box" id="chat-input-box">
+          <textarea class="chat-input" id="chat-input" placeholder="Posez une question sur vos documents…" rows="1"></textarea>
+          <button class="send-btn" id="send-btn" title="Envoyer"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <div class="input-hint">L'IA répond uniquement à partir de vos documents et cite ses sources.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ═══ MODALE QUIZ ═══ -->
+<div class="modal-overlay" id="quiz-modal" onclick="quizModalOut(event)">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fa-solid fa-circle-question" style="color:var(--blue-500)"></i> Quiz</div>
+      <button class="modal-close" onclick="closeQuiz()" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="quiz-body"></div>
+  </div>
+</div>
+
+<!-- ═══ MODALE RÉSUMÉ ═══ -->
+<div class="modal-overlay" id="resume-modal" onclick="resumeModalOut(event)">
+  <div class="modal modal-wide">
+    <div class="modal-head">
+      <div class="modal-title"><i class="fa-solid fa-list-ul" style="color:var(--blue-500)"></i> Résumé</div>
+      <button class="modal-close" onclick="closeResume()" aria-label="Fermer"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="modal-sub" id="resume-doc">—</div>
+    <div id="resume-body"></div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script src="sidebar.js"></script>
+<script>
+/* =========================================================================
+   ÉTAT
+   ========================================================================= */
+let groupes = [];
+let current = null;           // groupe actif { id, nom }
+let docsCache = [];
+let pollTimer = null;
+let sending = false;
+
+/* =========================================================================
+   INITIALISATION
+   ========================================================================= */
+function getUrlGroupId() {
+  return new URLSearchParams(location.search).get('groupe');
+}
+
+async function init() {
+  try {
+    groupes = await StudyAPI.groupes.list();
+  } catch (e) {
+    showNoGroup(`<h3>Connexion impossible</h3><p>${escapeHtml(e.message)}</p>`);
+    return;
+  }
+
+  if (!groupes.length) {
+    showNoGroup(
+      `<h3>Aucun groupe</h3>
+       <p>Créez d'abord un groupe, puis importez vos documents pour discuter avec l'assistant.</p>
+       <a class="btn-primary" href="groupes.html"><i class="fa-solid fa-plus"></i> Créer un groupe</a>`
+    );
+    return;
+  }
+
+  // Résolution du groupe actif : URL > localStorage > premier de la liste
+  const urlId = getUrlGroupId();
+  const stored = getActiveGroup();
+  let g = groupes.find((x) => x.id === urlId)
+       || groupes.find((x) => stored && x.id === stored.id)
+       || groupes[0];
+
+  fillGroupSelect();
+  await selectGroup(g.id, false);
+  wireEvents();
+}
+
+function fillGroupSelect() {
+  const sel = document.getElementById('group-select');
+  sel.innerHTML = groupes.map((g) =>
+    `<option value="${escapeHtml(g.id)}">${escapeHtml(g.nom)}</option>`).join('');
+}
+
+async function selectGroup(id, pushUrl = true) {
+  const g = groupes.find((x) => x.id === id);
+  if (!g) return;
+  current = { id: g.id, nom: g.nom };
+  setActiveGroup(g.id, g.nom);
+
+  document.getElementById('active-group-label').textContent = g.nom;
+  document.getElementById('crumb-group').textContent = g.nom;
+  document.getElementById('group-select').value = g.id;
+
+  if (pushUrl) {
+    const url = new URL(location.href);
+    url.searchParams.set('groupe', g.id);
+    history.replaceState(null, '', url);
+  }
+
+  stopPolling();
+  await Promise.all([loadDocs(), loadHistory()]);
+}
+
+function showNoGroup(innerHtml) {
+  document.getElementById('workspace').innerHTML =
+    `<div class="page-scroll"><div class="empty-state">
+       <div class="empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+       ${innerHtml}
+     </div></div>`;
+}
+
+/* =========================================================================
+   DOCUMENTS
+   ========================================================================= */
+async function loadDocs() {
+  const box = document.getElementById('docs-cards');
+  try {
+    docsCache = await StudyAPI.documents.list(current.id);
+    renderDocs();
+    schedulePollIfNeeded();
+  } catch (e) {
+    box.innerHTML = `<div class="empty-state small"><div class="empty-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><h3>Erreur</h3><p>${escapeHtml(e.message)}</p></div>`;
+  }
+}
+
+function renderDocs() {
+  const box = document.getElementById('docs-cards');
+  if (!docsCache.length) {
+    box.innerHTML = `
+      <div class="empty-state small">
+        <div class="empty-icon"><i class="fa-regular fa-folder-open"></i></div>
+        <h3>Aucun document</h3>
+        <p>Importez des fichiers pour que l'assistant puisse s'appuyer dessus.</p>
+      </div>`;
+    return;
+  }
+  box.innerHTML = '';
+  docsCache.forEach((d) => {
+    const { cls, fa } = iconForFormat(d.format);
+    const st = statusInfo(d.statut_ingestion);
+    const indexe = d.statut_ingestion === 'termine';
+    const meta = [formatDate(d.created_at)];
+    if (indexe && d.nb_chunks) meta.push(`${d.nb_chunks} extraits`);
+    const badgeTitle = d.statut_ingestion === 'erreur' && d.erreur_message
+      ? ` title="${escapeHtml(d.erreur_message)}"` : '';
+
+    const card = document.createElement('div');
+    card.className = 'doc-card';
+    card.innerHTML = `
+      <div class="doc-card-icon ${cls}"><i class="${fa}"></i></div>
+      <div class="doc-card-body">
+        <div class="doc-card-name" title="${escapeHtml(d.nom_fichier)}">${escapeHtml(d.nom_fichier)}</div>
+        <div class="doc-card-meta">${escapeHtml(meta.filter(Boolean).join(' · '))}</div>
+      </div>
+      <div class="doc-card-right">
+        <div class="doc-actions">
+          <button class="doc-icon-btn" data-act="resume" title="${indexe ? 'Résumer' : 'Disponible une fois indexé'}" ${indexe ? '' : 'disabled'}><i class="fa-solid fa-list-ul"></i></button>
+          <button class="doc-icon-btn danger" data-act="delete" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+        </div>
+        <span class="badge ${st.cls}"${badgeTitle}>${st.cls === 'en_cours' ? '<span class="spinner" style="width:10px;height:10px;border-width:2px"></span> ' : ''}${escapeHtml(st.label)}</span>
+      </div>`;
+
+    card.querySelector('[data-act="resume"]').addEventListener('click', () => { if (indexe) openResume(d); });
+    card.querySelector('[data-act="delete"]').addEventListener('click', () => deleteDoc(d));
+    box.appendChild(card);
+  });
+}
+
+function hasPending() {
+  return docsCache.some((d) => d.statut_ingestion === 'en_attente' || d.statut_ingestion === 'en_cours');
+}
+function schedulePollIfNeeded() {
+  if (hasPending() && !pollTimer) {
+    pollTimer = setInterval(refreshDocsQuietly, 3500);
+  } else if (!hasPending()) {
+    stopPolling();
+  }
+}
+function stopPolling() { if (pollTimer) { clearInterval(pollTimer); pollTimer = null; } }
+async function refreshDocsQuietly() {
+  try {
+    const fresh = await StudyAPI.documents.list(current.id);
+    const before = docsCache.map((d) => d.statut_ingestion).join(',');
+    docsCache = fresh;
+    renderDocs();
+    if (!hasPending()) stopPolling();
+    // notifie quand une ingestion vient de se terminer
+    const after = fresh.map((d) => d.statut_ingestion).join(',');
+    if (before !== after && !hasPending()) toast('Indexation terminée.', 'success');
+  } catch (_) { /* silencieux */ }
+}
+
+async function deleteDoc(d) {
+  if (!confirm(`Supprimer le document « ${d.nom_fichier} » ?`)) return;
+  try {
+    await StudyAPI.documents.remove(d.id);
+    toast('Document supprimé.', 'success');
+    await loadDocs();
+  } catch (e) {
+    toast(e.message, 'error');
+  }
+}
+
+/* ─── Upload ─── */
+async function uploadFiles(fileList) {
+  const files = Array.from(fileList);
+  if (!files.length) return;
+  const zone = document.getElementById('upload-zone');
+  const inner = zone.innerHTML;
+  zone.innerHTML = `<div class="loading-row" style="padding:8px"><span class="spinner"></span> Import de ${files.length} fichier${files.length > 1 ? 's' : ''}…</div>`;
+  try {
+    const res = await StudyAPI.documents.upload(current.id, files);
+    const ok = (res.documents || []).length;
+    const errs = res.erreurs || [];
+    if (ok) toast(`${ok} document${ok > 1 ? 's' : ''} importé${ok > 1 ? 's' : ''}. Indexation en cours…`, 'success');
+    errs.forEach((e) => toast(`${e.fichier} : ${e.erreur}`, 'error', 6000));
+    await loadDocs();
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    zone.innerHTML = inner;
+    rewireUploadInput();
+  }
+}
+
+/* =========================================================================
+   HISTORIQUE / CHAT
+   ========================================================================= */
+function userAvatar() { return `<div class="msg-avatar user-av"><i class="fa-solid fa-user" style="font-size:11px"></i></div>`; }
+function aiAvatar() { return `<div class="msg-avatar ai-av">IA</div>`; }
+
+async function loadHistory() {
+  const c = document.getElementById('chat-messages');
+  c.innerHTML = `<div class="loading-row"><span class="spinner"></span> Chargement…</div>`;
+  try {
+    const { historique } = await StudyAPI.historique.get(current.id);
+    c.innerHTML = '';
+    if (!historique.length) {
+      renderWelcome();
+    } else {
+      historique.forEach((m) => {
+        if (m.role === 'user') appendUser(m.contenu, m.created_at, false);
+        else appendAssistant(m.contenu, m.sources || [], m.created_at, false);
+      });
+    }
+    scrollChat();
+  } catch (e) {
+    c.innerHTML = '';
+    appendSystem(`Historique indisponible : ${escapeHtml(e.message)}`);
+  }
+}
+
+function renderWelcome() {
+  const c = document.getElementById('chat-messages');
+  const indexed = docsCache.filter((d) => d.statut_ingestion === 'termine');
+  let txt = `Bonjour ! Posez une question sur le groupe <strong>${escapeHtml(current.nom)}</strong>.`;
+  if (!docsCache.length) {
+    txt += ` Commencez par importer des documents dans le panneau de gauche.`;
+  } else if (!indexed.length) {
+    txt += ` Vos documents sont en cours d'indexation — patientez quelques instants.`;
+  } else {
+    const noms = indexed.slice(0, 3).map((d) => `<strong>${escapeHtml(d.nom_fichier)}</strong>`).join(', ');
+    txt += ` J'ai indexé ${noms}${indexed.length > 3 ? '…' : ''}.`;
+  }
+  const d = document.createElement('div');
+  d.className = 'message ai';
+  d.innerHTML = `${aiAvatar()}<div class="msg-body"><div class="msg-bubble">${txt}</div></div>`;
+  c.appendChild(d);
+}
+
+function appendUser(text, when, scroll = true) {
+  const c = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'message user';
+  d.innerHTML = `${userAvatar()}<div class="msg-body"><div class="msg-bubble">${escapeHtml(text)}</div><div class="msg-time">${escapeHtml(when ? formatDate(when) : "À l'instant")}</div></div>`;
+  c.appendChild(d);
+  if (scroll) scrollChat();
+}
+
+function appendAssistant(text, sources, when, scroll = true) {
+  const c = document.getElementById('chat-messages');
+  const srcHtml = (sources && sources.length)
+    ? `<div class="msg-sources">${sources.map(sourceChip).join('')}</div>` : '';
+  const d = document.createElement('div');
+  d.className = 'message ai';
+  d.innerHTML = `${aiAvatar()}<div class="msg-body"><div class="msg-bubble">${renderMarkdownLite(text)}${srcHtml}</div><div class="msg-time">${escapeHtml(when ? formatDate(when) : "À l'instant")}</div></div>`;
+  c.appendChild(d);
+  if (scroll) scrollChat();
+}
+
+function appendSystem(html) {
+  const c = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'sys-msg';
+  d.innerHTML = html;
+  c.appendChild(d);
+  scrollChat();
+}
+
+function scrollChat() {
+  const c = document.getElementById('chat-messages');
+  c.scrollTop = c.scrollHeight;
+}
+
+async function sendMessage() {
+  if (sending) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || !current) return;
+
+  sending = true;
+  document.getElementById('send-btn').disabled = true;
+  appendUser(text);
+  input.value = ''; input.style.height = 'auto';
+
+  // indicateur de saisie
+  const c = document.getElementById('chat-messages');
+  const typing = document.createElement('div');
+  typing.className = 'message ai'; typing.id = 'typing';
+  typing.innerHTML = `${aiAvatar()}<div class="msg-body"><div class="msg-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div></div>`;
+  c.appendChild(typing); scrollChat();
+
+  try {
+    const res = await StudyAPI.chat.ask(text, current.id);
+    document.getElementById('typing')?.remove();
+    appendAssistant(res.reponse, res.sources || []);
+  } catch (e) {
+    document.getElementById('typing')?.remove();
+    appendSystem(`<i class="fa-solid fa-triangle-exclamation" style="color:var(--red-500)"></i> ${escapeHtml(e.message)}`);
+  } finally {
+    sending = false;
+    document.getElementById('send-btn').disabled = false;
+    input.focus();
+  }
+}
+
+/* =========================================================================
+   RÉSUMÉ
+   ========================================================================= */
+let resumeDoc = null;
+function openResume(d) {
+  resumeDoc = d;
+  document.getElementById('resume-doc').textContent = d.nom_fichier;
+  document.getElementById('resume-body').innerHTML =
+    `<div class="loading-row"><span class="spinner lg"></span> Génération du résumé…</div>`;
+  document.getElementById('resume-modal').classList.add('open');
+
+  StudyAPI.resume.generate(d.id)
+    .then((res) => {
+      document.getElementById('resume-body').innerHTML = `
+        <div class="resume-text">${renderMarkdownLite(res.resume)}</div>
+        <div class="modal-actions" style="margin-top:18px">
+          <button class="btn-secondary" onclick="closeResume()">Fermer</button>
+          <button class="btn-primary" id="resume-pdf-btn"><i class="fa-solid fa-file-pdf"></i> Télécharger en PDF</button>
+        </div>`;
+      document.getElementById('resume-pdf-btn').addEventListener('click', downloadResumePdf);
+    })
+    .catch((e) => {
+      document.getElementById('resume-body').innerHTML =
+        `<div class="empty-state small"><div class="empty-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><h3>Échec</h3><p>${escapeHtml(e.message)}</p></div>`;
+    });
+}
+async function downloadResumePdf() {
+  const btn = document.getElementById('resume-pdf-btn');
+  if (!btn || !resumeDoc) return;
+  btn.disabled = true;
+  const o = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner btn-spinner"></span> Préparation…';
+  try {
+    await StudyAPI.resume.downloadPdf(resumeDoc.id, resumeDoc.nom_fichier);
+  } catch (e) {
+    toast(e.message, 'error');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = o;
+  }
+}
+function closeResume() { document.getElementById('resume-modal').classList.remove('open'); }
+function resumeModalOut(e) { if (e.target === document.getElementById('resume-modal')) closeResume(); }
+
+/* =========================================================================
+   QUIZ
+   ========================================================================= */
+function openQuiz() {
+  const indexed = docsCache.filter((d) => d.statut_ingestion === 'termine');
+  document.getElementById('quiz-modal').classList.add('open');
+  if (!indexed.length) {
+    document.getElementById('quiz-body').innerHTML =
+      `<div class="empty-state small"><div class="empty-icon"><i class="fa-regular fa-folder-open"></i></div><h3>Aucun document indexé</h3><p>Importez et laissez indexer au moins un document pour générer un quiz.</p></div>`;
+    return;
+  }
+  document.getElementById('quiz-body').innerHTML = `
+    <div class="modal-sub">Génère des questions à partir des documents indexés de <strong>${escapeHtml(current.nom)}</strong>.</div>
+    <div class="quiz-config">
+      <div class="form-row">
+        <div>
+          <label class="form-label" for="q-diff">Difficulté</label>
+          <select class="form-select" id="q-diff">
+            <option value="facile">Facile</option>
+            <option value="moyen" selected>Moyen</option>
+            <option value="difficile">Difficile</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="q-qcm">QCM</label>
+          <input class="form-input" id="q-qcm" type="number" min="1" max="15" value="5" />
+        </div>
+        <div>
+          <label class="form-label" for="q-open">Questions ouvertes</label>
+          <input class="form-input" id="q-open" type="number" min="0" max="10" value="2" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" onclick="closeQuiz()">Annuler</button>
+        <button class="btn-primary" id="q-gen"><i class="fa-solid fa-wand-magic-sparkles"></i> Générer</button>
+      </div>
+    </div>`;
+  document.getElementById('q-gen').addEventListener('click', generateQuiz);
+}
+
+async function generateQuiz() {
+  const difficulte = document.getElementById('q-diff').value;
+  const nbQcm = parseInt(document.getElementById('q-qcm').value, 10) || 5;
+  const nbOuvertes = parseInt(document.getElementById('q-open').value, 10) || 0;
+
+  document.getElementById('quiz-body').innerHTML =
+    `<div class="loading-row"><span class="spinner lg"></span> Génération du quiz… (cela peut prendre quelques secondes)</div>`;
+  try {
+    const quiz = await StudyAPI.quiz.generate(current.id, { difficulte, nbQcm, nbOuvertes });
+    renderQuiz(quiz);
+  } catch (e) {
+    document.getElementById('quiz-body').innerHTML =
+      `<div class="empty-state small"><div class="empty-icon"><i class="fa-solid fa-triangle-exclamation"></i></div><h3>Échec</h3><p>${escapeHtml(e.message)}</p>
+        <button class="btn-secondary" onclick="openQuiz()">Réessayer</button></div>`;
+  }
+}
+
+function correctIndex(q) {
+  const rc = String(q.reponse_correcte || '').trim();
+  const opts = q.options || [];
+  if (/^[A-Za-z]$/.test(rc)) {
+    const i = rc.toUpperCase().charCodeAt(0) - 65;
+    if (i >= 0 && i < opts.length) return i;
+  }
+  const exact = opts.findIndex((o) => String(o).trim() === rc);
+  if (exact >= 0) return exact;
+  const m = rc.match(/^([A-Za-z])[).\-:\s]/);
+  if (m) {
+    const i = m[1].toUpperCase().charCodeAt(0) - 65;
+    if (i >= 0 && i < opts.length) return i;
+  }
+  return -1;
+}
+
+function renderQuiz(quiz) {
+  const qcm = quiz.qcm || [];
+  const ouvertes = quiz.questions_ouvertes || [];
+  const diffLabel = { facile: 'Facile', moyen: 'Moyen', difficile: 'Difficile' }[quiz.difficulte] || quiz.difficulte || '';
+  let html = `<div class="modal-sub">Difficulté : <strong>${escapeHtml(diffLabel)}</strong> · ${qcm.length} QCM · ${ouvertes.length} ouverte${ouvertes.length > 1 ? 's' : ''}</div>`;
+
+  if (qcm.length) {
+    html += `<div class="quiz-section-label">Questions à choix multiple</div>`;
+    qcm.forEach((q, i) => {
+      const opts = (q.options || []).map((opt, j) => {
+        const letter = String.fromCharCode(65 + j);
+        return `<button class="quiz-option" data-q="${i}" data-opt="${j}">
+                  <span class="opt-letter">${letter}</span><span>${escapeHtml(opt)}</span>
+                </button>`;
+      }).join('');
+      html += `
+        <div class="quiz-q" data-qcm="${i}">
+          <div class="quiz-q-head">
+            <div class="quiz-q-num">${i + 1}</div>
+            <div class="quiz-q-text">${escapeHtml(q.question)}</div>
+          </div>
+          <div class="quiz-options">${opts}</div>
+          <div class="quiz-explain hidden" id="explain-${i}">
+            ${q.explication ? '<strong>Explication :</strong> ' + escapeHtml(q.explication) : ''}
+            ${q.source ? '<div style="margin-top:6px">' + sourceChip(q.source) + '</div>' : ''}
+          </div>
+        </div>`;
+    });
+  }
+
+  if (ouvertes.length) {
+    html += `<div class="quiz-section-label" style="margin-top:18px">Questions ouvertes</div>`;
+    ouvertes.forEach((q, i) => {
+      html += `
+        <div class="quiz-q">
+          <div class="quiz-q-head">
+            <div class="quiz-q-num" style="background:var(--purple-600)">${i + 1}</div>
+            <div class="quiz-q-text">${escapeHtml(q.question)}</div>
+          </div>
+          <button class="quiz-reveal-btn" data-open="${i}">Afficher la réponse attendue</button>
+          <div class="quiz-open-answer hidden" id="open-${i}">
+            ${escapeHtml(q.reponse_attendue || '')}
+            ${q.source ? '<div style="margin-top:8px">' + sourceChip(q.source) + '</div>' : ''}
+          </div>
+        </div>`;
+    });
+  }
+
+  html += `<div class="modal-actions" style="margin-top:18px">
+             <button class="btn-secondary" onclick="openQuiz()"><i class="fa-solid fa-rotate-right"></i> Nouveau quiz</button>
+             <button class="btn-primary" onclick="closeQuiz()">Terminer</button>
+           </div>`;
+
+  const body = document.getElementById('quiz-body');
+  body.innerHTML = html;
+
+  // QCM : clic sur une option
+  body.querySelectorAll('.quiz-option').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const qi = +btn.dataset.q;
+      const oi = +btn.dataset.opt;
+      const block = body.querySelector(`.quiz-q[data-qcm="${qi}"]`);
+      if (block.dataset.answered) return;
+      block.dataset.answered = '1';
+      const ci = correctIndex(qcm[qi]);
+      block.querySelectorAll('.quiz-option').forEach((o, idx) => {
+        o.disabled = true;
+        if (idx === ci) o.classList.add('correct');
+        else if (idx === oi) o.classList.add('wrong');
+      });
+      document.getElementById('explain-' + qi)?.classList.remove('hidden');
+    });
+  });
+
+  // Questions ouvertes : révéler
+  body.querySelectorAll('.quiz-reveal-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.getElementById('open-' + btn.dataset.open)?.classList.remove('hidden');
+      btn.style.display = 'none';
+    });
+  });
+}
+
+function closeQuiz() { document.getElementById('quiz-modal').classList.remove('open'); }
+function quizModalOut(e) { if (e.target === document.getElementById('quiz-modal')) closeQuiz(); }
+
+/* =========================================================================
+   ÉVÉNEMENTS
+   ========================================================================= */
+function rewireUploadInput() {
+  const input = document.getElementById('file-input');
+  input.value = '';
+  input.onchange = () => uploadFiles(input.files);
+}
+
+function wireEvents() {
+  // Changement de groupe
+  document.getElementById('group-select').addEventListener('change', (e) => selectGroup(e.target.value));
+
+  // Upload
+  const zone = document.getElementById('upload-zone');
+  const input = document.getElementById('file-input');
+  zone.addEventListener('click', () => input.click());
+  zone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click(); } });
+  document.getElementById('btn-add-doc').addEventListener('click', () => input.click());
+  rewireUploadInput();
+
+  zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', (e) => {
+    e.preventDefault(); zone.classList.remove('dragover');
+    if (e.dataTransfer.files.length) uploadFiles(e.dataTransfer.files);
+  });
+
+  // Chat
+  const chatInput = document.getElementById('chat-input');
+  chatInput.addEventListener('input', () => {
+    chatInput.style.height = 'auto';
+    chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+  });
+  chatInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+  });
+  document.getElementById('send-btn').addEventListener('click', sendMessage);
+
+  // En-tête
+  document.getElementById('btn-quiz').addEventListener('click', openQuiz);
+  document.getElementById('btn-reload').addEventListener('click', loadHistory);
+
+  // Échap ferme les modales
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeQuiz(); closeResume(); }
+  });
+
+  // Arrête le polling quand l'onglet est masqué, le relance au retour
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopPolling();
+    else if (current) schedulePollIfNeeded();
+  });
+}
+
+init();
+</script>
+</body>
+</html>

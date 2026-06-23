@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>StudyRAG — Mes groupes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="groups">
+
+<div id="sidebar-root"></div>
+
+<div class="main">
+  <div class="page-scroll">
+    <div class="page-header-wrap">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Mes groupes</div>
+          <div class="page-sub">Organisez vos documents par matière ou thème</div>
+        </div>
+        <button class="btn-primary" onclick="openCreateModal()">
+          <i class="fa-solid fa-plus"></i> Nouveau groupe
+        </button>
+      </div>
+    </div>
+
+    <div class="groups-body">
+      <div id="groups-grid">
+        <div class="loading-row"><span class="spinner"></span> Chargement des groupes…</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODALE CRÉER / RENOMMER ═══ -->
+<div class="modal-overlay" id="group-modal" onclick="closeModalOut(event)">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="gm-title">Nouveau groupe</div>
+      <button class="modal-close" onclick="closeGroupModal()" aria-label="Fermer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="modal-sub" id="gm-sub">Créez un espace pour regrouper vos documents par matière.</div>
+
+    <label class="form-label" for="gm-name">Nom du groupe</label>
+    <input class="form-input" id="gm-name" type="text" placeholder="Ex : Chimie Organique S3" maxlength="120" />
+
+    <label class="form-label" for="gm-desc">Description (optionnel)</label>
+    <input class="form-input" id="gm-desc" type="text" placeholder="Ex : Cours, TD, examens…" maxlength="300" />
+
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeGroupModal()">Annuler</button>
+      <button class="btn-primary" id="gm-submit" onclick="submitGroup()">
+        <i class="fa-solid fa-plus"></i> Créer
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="api.js"></script>
+<script src="sidebar.js"></script>
+<script>
+  let groupesCache = [];
+  let editingId = null; // null = création, sinon = renommage
+
+  function render(groupes) {
+    groupesCache = groupes;
+    const grid = document.getElementById('groups-grid');
+    if (!groupes.length) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon"><i class="fa-solid fa-folder-plus"></i></div>
+          <h3>Aucun groupe</h3>
+          <p>Créez votre premier groupe pour importer des documents et interroger l'assistant.</p>
+          <button class="btn-primary" onclick="openCreateModal()"><i class="fa-solid fa-plus"></i> Nouveau groupe</button>
+        </div>`;
+      return;
+    }
+    grid.className = 'groups-grid';
+    grid.innerHTML = '';
+    groupes.forEach((g) => {
+      const color = colorForId(g.id);
+      const card = document.createElement('div');
+      card.className = 'group-card';
+      const nb = g.nb_documents || 0;
+      card.innerHTML = `
+        <div class="group-card-top" style="background:${color}"></div>
+        <div class="group-card-clickable" tabindex="0" role="button">
+          <div class="group-card-body">
+            <div class="group-card-icon" style="background:${tint(color)};color:${color}"><i class="fa-solid fa-book"></i></div>
+            <div class="group-card-name">${escapeHtml(g.nom)}</div>
+            <div class="group-card-desc">${g.description ? escapeHtml(g.description) : 'Aucune description'}</div>
+          </div>
+        </div>
+        <div class="group-card-footer">
+          <div class="group-card-stat"><i class="fa-regular fa-file"></i> ${nb} doc${nb > 1 ? 's' : ''}</div>
+          <div class="gc-actions">
+            <button class="gc-icon-btn" title="Renommer" data-act="rename"><i class="fa-solid fa-pen"></i></button>
+            <button class="gc-icon-btn danger" title="Supprimer" data-act="delete"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>`;
+
+      const open = () => openGroupWorkspace(g.id, g.nom);
+      const clickable = card.querySelector('.group-card-clickable');
+      clickable.addEventListener('click', open);
+      clickable.addEventListener('keydown', (e) => { if (e.key === 'Enter') open(); });
+
+      card.querySelector('[data-act="rename"]').addEventListener('click', (e) => {
+        e.stopPropagation(); openRenameModal(g);
+      });
+      card.querySelector('[data-act="delete"]').addEventListener('click', (e) => {
+        e.stopPropagation(); deleteGroup(g);
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  async function load() {
+    try {
+      const groupes = await StudyAPI.groupes.list();
+      render(groupes);
+    } catch (e) {
+      document.getElementById('groups-grid').innerHTML =
+        `<div class="empty-state"><div class="empty-icon"><i class="fa-solid fa-plug-circle-xmark"></i></div><h3>Connexion impossible</h3><p>${escapeHtml(e.message)}</p></div>`;
+    }
+  }
+
+  /* ─── Modale ─── */
+  function openCreateModal() {
+    editingId = null;
+    document.getElementById('gm-title').textContent = 'Nouveau groupe';
+    document.getElementById('gm-sub').textContent = 'Créez un espace pour regrouper vos documents par matière.';
+    document.getElementById('gm-submit').innerHTML = '<i class="fa-solid fa-plus"></i> Créer';
+    document.getElementById('gm-name').value = '';
+    document.getElementById('gm-desc').value = '';
+    showModal();
+  }
+  function openRenameModal(g) {
+    editingId = g.id;
+    document.getElementById('gm-title').textContent = 'Renommer le groupe';
+    document.getElementById('gm-sub').textContent = 'Modifiez le nom et la description du groupe.';
+    document.getElementById('gm-submit').innerHTML = '<i class="fa-solid fa-check"></i> Enregistrer';
+    document.getElementById('gm-name').value = g.nom || '';
+    document.getElementById('gm-desc').value = g.description || '';
+    showModal();
+  }
+  function showModal() {
+    document.getElementById('group-modal').classList.add('open');
+    setTimeout(() => document.getElementById('gm-name').focus(), 50);
+  }
+  function closeGroupModal() { document.getElementById('group-modal').classList.remove('open'); }
+  function closeModalOut(e) { if (e.target === document.getElementById('group-modal')) closeGroupModal(); }
+
+  async function submitGroup() {
+    const nom = document.getElementById('gm-name').value.trim();
+    const desc = document.getElementById('gm-desc').value.trim();
+    if (!nom) { document.getElementById('gm-name').focus(); return; }
+
+    const btn = document.getElementById('gm-submit');
+    btn.disabled = true;
+    const original = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner btn-spinner"></span> …';
+
+    try {
+      if (editingId) {
+        await StudyAPI.groupes.rename(editingId, nom, desc || null);
+        toast('Groupe mis à jour.', 'success');
+        // garde le nom à jour si c'est le groupe actif
+        const active = getActiveGroup();
+        if (active && active.id === editingId) setActiveGroup(editingId, nom);
+      } else {
+        await StudyAPI.groupes.create(nom, desc || null);
+        toast('Groupe créé.', 'success');
+      }
+      closeGroupModal();
+      await load();
+      if (window.refreshSidebarGroups) window.refreshSidebarGroups();
+    } catch (e) {
+      toast(e.message, 'error');
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = original;
+    }
+  }
+
+  async function deleteGroup(g) {
+    const nb = g.nb_documents || 0;
+    const extra = nb ? `\n\n${nb} document${nb > 1 ? 's' : ''} et l'historique associé seront aussi supprimés.` : '';
+    if (!confirm(`Supprimer le groupe « ${g.nom} » ?${extra}`)) return;
+    try {
+      await StudyAPI.groupes.remove(g.id);
+      clearActiveGroupIf(g.id);
+      toast('Groupe supprimé.', 'success');
+      await load();
+      if (window.refreshSidebarGroups) window.refreshSidebarGroups();
+    } catch (e) {
+      toast(e.message, 'error');
+    }
+  }
+
+  // Entrée pour valider la modale
+  document.getElementById('gm-desc').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitGroup(); });
+  document.getElementById('gm-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitGroup(); });
+
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# --- Framework web ---
+Flask>=3.0
+flask-cors>=4.0
+python-dotenv>=1.0
+
+# --- LLM (Groq) ---
+groq>=0.11
+
+# --- Base vectorielle + embeddings ---
+chromadb>=0.5
+sentence-transformers>=3.0
+
+# --- Parsing de documents ---
+PyMuPDF>=1.24        # PDF (importé sous le nom `fitz`)
+python-docx>=1.1     # DOCX
+python-pptx>=0.6     # PPTX
+
+# --- Export PDF des résumés ---
+fpdf2>=2.7
