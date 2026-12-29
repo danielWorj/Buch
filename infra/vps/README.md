@@ -1,23 +1,26 @@
 # Déploiement sur le VPS (faxia.smallapp.org)
 
-Le VPS héberge aussi smallapp et senici. Les ports 80/443 appartiennent au
-conteneur `gestionnaire-nginx` (dépôt gestionnaire-multi), qui termine le HTTPS
-avec le certificat Cloudflare `*.smallapp.org`.
+Le VPS héberge aussi smallapp et senici. Le port 443 appartient au nginx de
+smallapp : annalia n'y touche pas et a sa propre entrée, le port 8443.
 
 ```
-Cloudflare ─► gestionnaire-nginx :443 ─► 172.18.0.1:8090 ─► annalia-web (Caddy, HTTP)
-                                                              ├─ /api ─► annalia-api
-                                                              └─ /     ─► frontend compilé
+Visiteur ─► Cloudflare ─┬─ smallapp.org, senici… ─► :443  nginx de smallapp
+                        └─ faxia.smallapp.org    ─► :8443 annalia-web (Caddy, HTTPS)
+                                                           ├─ /api ─► annalia-api
+                                                           └─ /    ─► frontend compilé
 ```
+
+- **Cloudflare** : une Origin Rule (Rules → Overview → Create rule → Origin Rule).
+  - Condition : *Hostname* égal à `faxia.smallapp.org`.
+  - Action : *Destination Port* réécrit en `8443`.
+- **Certificat** : certificat d'origine Cloudflare `*.smallapp.org`, dans `/opt/annalia/certs/origin.pem` et `origin.key`.
 
 ## Sur le VPS
 
-- Dossier : `/opt/annalia`, avec :
-  - `.env` (secrets, `chmod 600`, jamais dans git) ;
-  - `docker-compose.yml` et `docker-compose.vps.yml`, recopiés à chaque déploiement.
-- Bloc nginx : [nginx-faxia.conf](nginx-faxia.conf), ajouté à
-  `/opt/smallapp/infra/nginx/smallapp.conf`. Une sauvegarde de la version
-  d'avant est dans `/root/smallapp.conf.avant-annalia-20261229`.
+- Dossier `/opt/annalia` :
+  - `.env` : secrets, en `chmod 600`, jamais dans git ;
+  - `certs/` : le certificat d'origine (voir plus haut) ;
+  - `docker-compose.yml`, `docker-compose.vps.yml` et `annalia.caddy` : recopiés à chaque déploiement.
 - Commandes utiles :
   ```sh
   cd /opt/annalia

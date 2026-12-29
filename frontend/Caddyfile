@@ -1,11 +1,14 @@
 {
-	# Derrière un proxy (nginx du VPS partagé) : garder l'IP du visiteur et le schéma https.
+	# Proxys de confiance (ex. Cloudflare sur le VPS, via CADDY_TRUSTED_PROXIES) : IP du visiteur conservée.
 	servers {
-		trusted_proxies static private_ranges
+		trusted_proxies static private_ranges {$CADDY_TRUSTED_PROXIES}
 	}
 }
 
 {$DOMAIN:localhost} {
+	# Réglages propres à un serveur (certificat, en-têtes du proxy…), montés au déploiement.
+	import /etc/caddy/site.d/*.caddy
+
 	encode zstd gzip
 
 	# API FastAPI (le cache HTTP des réponses publiques est géré par l'API : ETag + Cache-Control)

@@ -136,7 +136,7 @@ jobs:
         run: |
           $SSH "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_PATH'"
           scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes \
-            docker-compose.yml infra/vps/docker-compose.vps.yml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+            docker-compose.yml infra/vps/docker-compose.vps.yml infra/vps/annalia.caddy "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
 
       - name: Déployer
         env:
@@ -150,13 +150,14 @@ jobs:
           cd "$1"
           export IMAGE_PREFIX="$2" IMAGE_TAG="$3"
           test -f .env || { echo "::error::$1/.env manquant sur le VPS"; exit 1; }
+          test -f certs/origin.pem || { echo "::error::$1/certs/origin.pem manquant (certificat Cloudflare)"; exit 1; }
           dc() { docker compose -f docker-compose.yml -f docker-compose.vps.yml "$@"; }
           trap 'docker logout ghcr.io >/dev/null' EXIT
           dc pull api web
           dc up -d --no-build --remove-orphans
           echo "== Vérification"
           for i in $(seq 1 30); do
-            if curl -fsS -o /dev/null http://172.18.0.1:8090/api/health; then echo "API en ligne ($IMAGE_TAG)"; docker image prune -f >/dev/null; exit 0; fi
+            if curl -fsSk -o /dev/null --resolve faxia.smallapp.org:8443:127.0.0.1 https://faxia.smallapp.org:8443/api/health; then echo "API en ligne ($IMAGE_TAG)"; docker image prune -f >/dev/null; exit 0; fi
             sleep 3
           done
           dc ps; dc logs --tail 60 api

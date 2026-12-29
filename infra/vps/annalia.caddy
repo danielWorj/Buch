@@ -1,0 +1,6 @@
+# Monté dans /etc/caddy/site.d/ sur le VPS.
+# Certificat d'origine Cloudflare (*.smallapp.org), copié dans /opt/annalia/certs.
+tls /certs/origin.pem /certs/origin.key
+
+# IP réelle du visiteur, fournie par Cloudflare (sert aux limites par IP de l'API).
+request_header X-Forwarded-For {http.request.header.CF-Connecting-IP}
