@@ -98,7 +98,6 @@ Sauvegardes à prévoir : les volumes `pgdata` (base) et `uploads` (fichiers PDF
 - **À chaque push et pull request**
   - Backend : ruff et pytest, avec PostgreSQL pgvector et Redis.
   - Frontend : lint, typecheck, tests et build.
-- **Sur `main`** : images `api` et `web` poussées sur GHCR, avec les tags `latest` et le SHA du commit.
-- **Déploiement SSH**
-  - S'active avec la variable de dépôt `DEPLOY_ENABLED=true`.
-  - Nécessite les secrets `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` et `DEPLOY_PATH`.
+- **Sur `main` et `newversion`** : images `api` et `web` poussées sur GHCR, avec les tags `latest` et le SHA du commit.
+- **Déploiement** sur https://faxia.smallapp.org, par SSH, s'il est activé (`DEPLOY_ENABLED=true`).
+  - Voir [infra/vps/README.md](infra/vps/README.md).

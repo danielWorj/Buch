@@ -1,0 +1,10 @@
+# VPS partagé (faxia.smallapp.org) : les ports 80/443 appartiennent au nginx de
+# smallapp, qui termine le HTTPS (certificat Cloudflare *.smallapp.org) et relaie
+# ici. Caddy sert donc le site en HTTP, uniquement sur la passerelle du réseau
+# Docker (172.18.0.1) : le port n'est pas joignable depuis Internet.
+services:
+  web:
+    environment:
+      DOMAIN: ":80"
+    ports: !override
+      - "172.18.0.1:8090:80"

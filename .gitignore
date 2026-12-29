@@ -19,6 +19,7 @@ build/
 .venv/
 backend/tests/.uploads/
 uploads/
+deploy/
 
 # Éditeurs / système
 .vscode/
@@ -32,3 +33,6 @@ Thumbs.db
 # Documents et visuels privés (gardés en local)
 cc/
 maquettes/img/pub-*.jpg
+
+# Infos serveur (secrets)
+deploy/

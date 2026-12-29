@@ -2,7 +2,7 @@ name: CI / CD
 
 on:
   push:
-    branches: [main]
+    branches: [main, newversion]
   pull_request:
   workflow_dispatch:
 
@@ -65,7 +65,7 @@ jobs:
       - run: npx vite build
 
   images:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/newversion')
     needs: [backend, frontend]
     runs-on: ubuntu-latest
     permissions:
@@ -95,22 +95,74 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
 
-  # Déploiement : nécessite les secrets DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY et DEPLOY_PATH
-  # (dossier du serveur contenant docker-compose.yml et .env, avec IMAGE_PREFIX=ghcr.io/<compte>/<dépôt>).
+  # Déploiement sur le VPS (faxia.smallapp.org), voir infra/vps/README.md.
+  # Secrets : DEPLOY_HOST, DEPLOY_SSH_KEY. Variable : DEPLOY_ENABLED=true.
+  # Facultatif : DEPLOY_USER (root), DEPLOY_PATH (/opt/annalia).
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/newversion') && vars.DEPLOY_ENABLED == 'true'
     needs: images
     runs-on: ubuntu-latest
-    environment: production
+    environment:
+      name: production
+      url: https://faxia.smallapp.org
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    env:
+      DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+      DEPLOY_USER: ${{ vars.DEPLOY_USER || 'root' }}
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/annalia' }}
     steps:
-      - uses: appleboy/ssh-action@v1.2.0
-        with:
-          host: ${{ secrets.DEPLOY_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.DEPLOY_SSH_KEY }}
-          script: |
-            cd "${{ secrets.DEPLOY_PATH }}"
-            export IMAGE_TAG=${{ github.sha }}
-            docker compose pull api web
-            docker compose up -d --no-build
-            docker image prune -f
+      - uses: actions/checkout@v4
+
+      - name: Clé SSH et clés d'hôte épinglées
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          # Clés publiques du VPS (ssh-keyscan) : refuse un serveur usurpé.
+          {
+            echo "$DEPLOY_HOST ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN+pXgmkejFIFbi/hhuIgZH5Z64moI9zQU0RR2vI4k91"
+            echo "$DEPLOY_HOST ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDUnXj51DFDVmz1ro/Bh8M4PMOqKhOOIXVhLUqfdMXxnFrDLjdoDGlEn+n05s/yh1+47QhOW9DSbSiaJ0iN+TYi54zlFCq7VAtBgvRaojw0ztCpTFXuVfz1uy0LilYj9jAKq7oH/T3IoaDLjPh2H73NYW7/Lvd0OLCu9nfmcbZ9woLhslYLpk7zIv973nG6SWDbw+DQx+Q/VZaR9y6Sp547NfTsC42HhWD0+yd///5ml2+XQslQ3PzoJpWEY7tcMvK6A34kULg8jmpAymAZ7gp0kUwXZLAazOWSo0HAUmx3aDO/F8ImuPNGUG+aVYwdjcIVsLLqoPCUlUC+om63PSGeu2C8HKLnqGd2SrcDBub0gx3LVEIjYJAxZo50+HUpcNIVX+6TlMV6WPDXD/IXbkJHW+blR0f7EpFu5FWxWS6FdT3tn2oyDN/lNy0mtwzKbJEmVg/w/3wbaq5TQcZf6IEnzaXziU+LB8ZWBTjDeNVDtM0HppMCV14U3wKrpFOvt0c="
+          } > ~/.ssh/known_hosts
+          echo "SSH=ssh -i $HOME/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30" >> "$GITHUB_ENV"
+
+      - name: Fichiers compose
+        run: |
+          $SSH "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$DEPLOY_PATH'"
+          scp -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o BatchMode=yes \
+            docker-compose.yml infra/vps/docker-compose.vps.yml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_PATH/"
+
+      - name: Déployer
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PREFIX="ghcr.io/${GITHUB_REPOSITORY,,}"
+          # Jeton du job (valable pendant le job seulement) pour lire les images privées.
+          printf '%s' "$GHCR_TOKEN" | $SSH "$DEPLOY_USER@$DEPLOY_HOST" "docker login ghcr.io -u '${{ github.actor }}' --password-stdin"
+          $SSH "$DEPLOY_USER@$DEPLOY_HOST" "bash -s -- '$DEPLOY_PATH' '$PREFIX' '${{ github.sha }}'" <<'SCRIPT'
+          set -euo pipefail
+          cd "$1"
+          export IMAGE_PREFIX="$2" IMAGE_TAG="$3"
+          test -f .env || { echo "::error::$1/.env manquant sur le VPS"; exit 1; }
+          dc() { docker compose -f docker-compose.yml -f docker-compose.vps.yml "$@"; }
+          trap 'docker logout ghcr.io >/dev/null' EXIT
+          dc pull api web
+          dc up -d --no-build --remove-orphans
+          echo "== Vérification"
+          for i in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://172.18.0.1:8090/api/health; then echo "API en ligne ($IMAGE_TAG)"; docker image prune -f >/dev/null; exit 0; fi
+            sleep 3
+          done
+          dc ps; dc logs --tail 60 api
+          exit 1
+          SCRIPT
+
+      - name: Nettoyage de la clé
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
