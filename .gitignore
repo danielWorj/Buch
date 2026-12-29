@@ -1,0 +1,34 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Frontend
+node_modules/
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# Backend
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+.venv/
+backend/tests/.uploads/
+uploads/
+
+# Éditeurs / système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Journaux
+*.log
+
+# Documents et visuels privés (gardés en local)
+cc/
+maquettes/img/pub-*.jpg

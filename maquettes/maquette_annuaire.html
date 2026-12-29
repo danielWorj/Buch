@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Annuaire des épreuves — Maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<style>
+:root{
+  --primary:#696cff; --primary-d:#5f61e6; --primary-l:rgba(105,108,255,.16);
+  --success:#71dd37; --success-l:rgba(113,221,55,.16);
+  --warning:#ffab00; --warning-l:rgba(255,171,0,.16);
+  --danger:#ff3e1d;  --danger-l:rgba(255,62,29,.16);
+  --info:#03c3ec;    --info-l:rgba(3,195,236,.16);
+  --secondary:#8592a3; --secondary-l:rgba(133,146,163,.16);
+  --bg:#f5f5f9; --card:#fff; --heading:#566a7f; --body:#697a8d; --muted:#a1acb8;
+  --border:#d9dee3; --border-l:#eceef1;
+  --shadow:0 2px 6px 0 rgba(67,89,113,.12); --shadow-lg:0 6px 20px rgba(67,89,113,.2);
+  --r:.5rem;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Public Sans",system-ui,sans-serif;font-size:15px;color:var(--body);background:var(--bg);line-height:1.5}
+h1,h2,h3,h4,h5{color:var(--heading);margin:0;font-weight:600}
+a{color:var(--primary);text-decoration:none}
+button,input,select,textarea{font:inherit;color:inherit}
+.muted{color:var(--muted)} .small{font-size:13px}
+.hidden{display:none!important}
+
+/* ---------- Buttons / badges / forms ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:.375rem;padding:8px 18px;font-weight:500;cursor:pointer;background:none;transition:.15s;white-space:nowrap}
+.btn i{font-size:18px}
+.btn-primary{background:var(--primary);color:#fff;box-shadow:0 2px 4px rgba(105,108,255,.4)}
+.btn-primary:hover{background:var(--primary-d)}
+.btn-outline{border-color:var(--primary);color:var(--primary)}
+.btn-outline:hover{background:var(--primary-l)}
+.btn-label{background:var(--primary-l);color:var(--primary)}
+.btn-label-danger{background:var(--danger-l);color:var(--danger)}
+.btn-label-success{background:var(--success-l);color:#5bb42b}
+.btn-ghost{color:var(--body)} .btn-ghost:hover{background:var(--border-l)}
+.btn-sm{padding:5px 12px;font-size:13px} .btn-sm i{font-size:16px}
+.btn-icon{padding:7px;border-radius:50%}
+.btn-block{width:100%;justify-content:center}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:.25rem;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+.b-primary{background:var(--primary-l);color:var(--primary)}
+.b-success{background:var(--success-l);color:#5bb42b}
+.b-warning{background:var(--warning-l);color:#d18d00}
+.b-danger{background:var(--danger-l);color:var(--danger)}
+.b-info{background:var(--info-l);color:#02a4c7}
+.b-secondary{background:var(--secondary-l);color:var(--secondary)}
+label.lbl{display:block;font-size:12px;font-weight:500;text-transform:uppercase;letter-spacing:.4px;color:var(--heading);margin-bottom:6px}
+.input,.select,textarea.input{width:100%;border:1px solid var(--border);border-radius:.375rem;padding:9px 13px;background:#fff;outline:none;transition:.15s}
+.input:focus,.select:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(105,108,255,.15)}
+.input-group{position:relative}
+.input-group i{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--muted)}
+.input-group .input{padding-left:38px}
+.field{margin-bottom:16px}
+.check{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.check input{accent-color:var(--primary);width:16px;height:16px}
+
+/* ---------- Cards ---------- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);min-width:0}
+.card-h{padding:20px 24px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-b{padding:20px 24px}
+.card-h h5{font-size:17px}
+.grid{display:grid;gap:24px}
+.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-main{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+@media(max-width:1100px){.g-4{grid-template-columns:repeat(2,minmax(0,1fr))}.g-main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.g-4,.g-3,.g-2{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Login ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;
+  background:radial-gradient(circle at 10% 10%,rgba(105,108,255,.12),transparent 40%),radial-gradient(circle at 90% 90%,rgba(3,195,236,.1),transparent 40%),var(--bg)}
+.auth{width:100%;max-width:440px}
+.auth .card-b{padding:36px 32px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;color:var(--heading)}
+.brand-logo{width:34px;height:34px;border-radius:9px;background:var(--primary);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 6px rgba(105,108,255,.4)}
+.roles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.role{border:1px solid var(--border);border-radius:.375rem;padding:10px 6px;text-align:center;cursor:pointer;transition:.15s;font-size:13px;font-weight:500}
+.role i{display:block;font-size:22px;margin-bottom:2px;color:var(--muted)}
+.role.on{border-color:var(--primary);background:var(--primary-l);color:var(--primary)}
+.role.on i{color:var(--primary)}
+.demo-note{margin-top:18px;padding:10px 12px;border-radius:.375rem;background:var(--info-l);color:#028aa8;font-size:13px;display:flex;gap:8px}
+
+/* ---------- Layout ---------- */
+#app{display:flex;min-height:100vh}
+.sidebar{width:260px;flex:0 0 260px;background:#fff;box-shadow:0 0 0 1px var(--border-l);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:30;transition:transform .25s}
+.sidebar .brand{padding:22px 24px 18px}
+.menu{list-style:none;margin:0;padding:6px 0;overflow-y:auto;flex:1}
+.menu-h{padding:18px 28px 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.menu a{display:flex;align-items:center;gap:12px;margin:2px 16px;padding:9px 14px;border-radius:.375rem;color:var(--body);position:relative}
+.menu a i{font-size:20px}
+.menu a:hover{background:var(--border-l)}
+.menu a.on{background:var(--primary-l);color:var(--primary);font-weight:600}
+.menu a.on::after{content:"";position:absolute;right:-16px;top:0;bottom:0;width:4px;border-radius:4px 0 0 4px;background:var(--primary)}
+.menu .count{margin-left:auto}
+.side-foot{padding:16px;border-top:1px solid var(--border-l)}
+.upgrade{background:var(--primary-l);border-radius:var(--r);padding:14px;font-size:13px}
+.upgrade b{color:var(--primary)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.navbar{margin:16px 24px 0;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:10px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:12px;z-index:20}
+.navbar .search{flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.navbar .search input{border:0;outline:0;width:100%;background:none}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:14px;flex:0 0 auto}
+.av-p{background:var(--primary-l);color:var(--primary)} .av-s{background:var(--success-l);color:#5bb42b}
+.av-w{background:var(--warning-l);color:#d18d00} .av-i{background:var(--info-l);color:#02a4c7} .av-d{background:var(--danger-l);color:var(--danger)}
+.user-menu{position:relative}
+.dropdown{position:absolute;right:0;top:48px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow-lg);min-width:230px;padding:8px 0;z-index:50}
+.dropdown a{display:flex;gap:10px;align-items:center;padding:8px 18px;color:var(--body)}
+.dropdown a:hover{background:var(--border-l)}
+.dropdown hr{border:0;border-top:1px solid var(--border-l);margin:6px 0}
+.content{padding:24px;flex:1}
+.page-title{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.page-title h4{font-size:22px}
+.crumb{font-size:14px;color:var(--muted);font-weight:400}
+.footer{padding:14px 24px 20px;font-size:13px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.burger{display:none}
+.backdrop{display:none}
+/* Bottom navigation (espaces connectés, mobile) */
+.bnav,.msheet,#mSheetBg{display:none}
+@media(max-width:900px){
+  .sidebar,.burger,.backdrop.open{display:none!important}
+  .main{padding-bottom:76px}
+  .bnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:45;background:#fff;
+    box-shadow:0 -2px 12px rgba(67,89,113,.14);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .bnav a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;color:var(--muted);font-size:11px;font-weight:500;min-width:0;position:relative}
+  .bnav a span.l{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bnav a .ico{width:46px;height:30px;border-radius:16px;display:grid;place-items:center;transition:.15s}
+  .bnav a i{font-size:22px}
+  .bnav a.on{color:var(--primary);font-weight:600}
+  .bnav a.on .ico{background:var(--primary-l)}
+  .bnav .nb{position:absolute;top:0;left:calc(50% + 6px);background:var(--danger);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:0 5px;line-height:16px;border:2px solid #fff}
+  #mSheetBg.open{display:block;position:fixed;inset:0;background:rgba(67,89,113,.45);z-index:55}
+  .msheet{display:block;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-radius:16px 16px 0 0;max-height:85vh;overflow-y:auto;
+    transform:translateY(105%);transition:transform .28s ease;box-shadow:0 -6px 24px rgba(67,89,113,.25);padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .msheet.open{transform:none}
+  .msheet .grip{display:block}
+  .msheet .who{display:flex;gap:12px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--border-l)}
+  .msheet a.it{display:flex;align-items:center;gap:14px;padding:13px 20px;color:var(--body);font-weight:500}
+  .msheet a.it i{font-size:22px;width:24px;text-align:center}
+  .msheet a.it.on{color:var(--primary);background:var(--primary-l)}
+  .msheet a.it .badge{margin-left:auto}
+  .msheet hr{border:0;border-top:1px solid var(--border-l);margin:6px 0}
+  /* Rubriques en tuiles */
+  .msheet .tiles-h{font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);padding:16px 20px 2px}
+  .msheet .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px;padding:12px 12px 6px}
+  .msheet .tile{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--heading);font-size:12px;font-weight:500;text-align:center;line-height:1.25;position:relative;min-width:0}
+  .msheet .tile .ti{width:52px;height:52px;border-radius:14px;background:rgba(105,108,255,.1);color:var(--primary);display:grid;place-items:center;font-size:24px;transition:.15s}
+  .msheet .tile:active .ti{transform:scale(.94)}
+  .msheet .tile .tl{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+  .msheet .tile.on{color:var(--primary);font-weight:600}
+  .msheet .tile.on .ti{background:var(--primary);color:#fff;box-shadow:0 4px 12px rgba(105,108,255,.4)}
+  .msheet .tile.danger{color:var(--danger)}
+  .msheet .tile.danger .ti{background:var(--danger-l);color:var(--danger)}
+  .msheet .tile .nb{position:absolute;top:-5px;left:calc(50% + 14px);background:var(--danger);color:#fff;font-size:10px;font-weight:700;border-radius:10px;padding:0 5px;line-height:16px;border:2px solid #fff}
+}
+@media(max-width:1000px){
+  .sidebar{position:fixed;left:0;transform:translateX(-100%)}
+  .sidebar.open{transform:none;box-shadow:var(--shadow-lg)}
+  .backdrop.open{display:block;position:fixed;inset:0;background:rgba(67,89,113,.4);z-index:25}
+  .burger{display:inline-flex}
+}
+@media(max-width:600px){.navbar{margin:12px 16px 0}.content{padding:16px}.footer{padding:12px 16px}.card-h{padding:16px 16px 0}.card-b{padding:16px}.hide-sm{display:none!important}}
+
+/* ---------- Components ---------- */
+.stat{display:flex;gap:14px;align-items:flex-start}
+.stat .ic{width:42px;height:42px;border-radius:.375rem;display:grid;place-items:center;font-size:22px;flex:0 0 auto}
+.stat .v{font-size:24px;font-weight:600;color:var(--heading);line-height:1.2}
+.trend{font-size:13px;font-weight:500}
+.up{color:#5bb42b} .down{color:var(--danger)}
+.welcome{display:flex;align-items:center;justify-content:space-between;gap:16px;overflow:hidden}
+.welcome h5{color:var(--primary);font-size:19px;margin-bottom:6px}
+.welcome .art{font-size:92px;color:var(--primary);opacity:.18;line-height:1;margin-right:10px}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+@media(max-width:1100px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);border-radius:50rem;padding:5px 14px;font-size:13px;cursor:pointer;background:#fff;transition:.15s}
+.chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.exam{display:flex;align-items:center;gap:16px;padding:16px 24px;border-top:1px solid var(--border-l);cursor:pointer;transition:.12s}
+.exam:hover{background:#fafafc}
+.exam .doc{width:44px;height:52px;border-radius:.375rem;display:grid;place-items:center;font-size:24px;flex:0 0 auto;position:relative}
+.exam .doc span{position:absolute;bottom:-6px;font-size:10px;font-weight:700;background:#fff;border-radius:3px;padding:0 4px;box-shadow:var(--shadow)}
+.exam .info{flex:1;min-width:0}
+.exam .t{font-weight:600;color:var(--heading);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-top:2px}
+.meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.exam .right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;flex:0 0 auto}
+/* La ligne s'adapte à la largeur de la liste, pas de l'écran */
+.cq{container-type:inline-size}
+@container (max-width:680px){
+  .exam{flex-wrap:wrap;padding:14px 16px;gap:4px 14px}
+  .exam .info{flex:1 1 calc(100% - 64px)}
+  .exam .right{width:100%;justify-content:flex-start;padding-left:58px;gap:8px}
+  .exam .right .dlb{margin-left:auto}
+}
+@container (max-width:420px){.exam .meta .opt{display:none}.exam .t{white-space:normal}}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--heading);font-weight:600;padding:12px 24px;border-bottom:1px solid var(--border-l);white-space:nowrap}
+td{padding:12px 24px;border-bottom:1px solid var(--border-l);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.cell-u{display:flex;align-items:center;gap:10px}
+.cell-u b{color:var(--heading);font-weight:600;display:block}
+.actions{display:flex;gap:6px}
+.paper{background:#fff;border:1px solid var(--border-l);border-radius:.375rem;padding:28px 30px;font-family:Georgia,"Times New Roman",serif;color:#333;font-size:14.5px;min-height:520px;box-shadow:inset 0 0 0 6px #fafafc}
+.paper .ph{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.4px;border-bottom:2px solid #333;padding-bottom:10px;margin-bottom:18px;gap:12px}
+.paper h3{font-family:inherit;text-align:center;color:#222;font-size:18px;margin:6px 0 4px}
+.paper .sub{text-align:center;font-size:13px;margin-bottom:20px;color:#555}
+.paper p{margin:0 0 12px}
+.paper .ex{font-weight:700;margin-top:16px}
+.watermark{position:relative;overflow:hidden}
+.watermark::after{content:"Aperçu — maquette";position:absolute;right:-40px;top:30px;transform:rotate(30deg);background:var(--warning-l);color:#d18d00;font:600 12px "Public Sans";padding:4px 50px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--border-l);padding:0 24px;overflow-x:auto}
+.tab{padding:12px 14px;cursor:pointer;border-bottom:2px solid transparent;font-weight:500;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.tab.on{color:var(--primary);border-color:var(--primary)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:14px}
+.kv dt{color:var(--muted);display:flex;gap:6px;align-items:center}
+.kv dd{margin:0;color:var(--heading);font-weight:500}
+.corr{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--border-l);border-radius:.375rem;margin-bottom:10px}
+.corr .info{flex:1;min-width:0}
+.drop{border:2px dashed var(--border);border-radius:var(--r);padding:34px 16px;text-align:center;cursor:pointer;transition:.15s}
+.drop:hover,.drop.over{border-color:var(--primary);background:var(--primary-l)}
+.drop i{font-size:44px;color:var(--primary)}
+.file-row{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--border-l)}
+.file-row .select,.file-row .input{padding:6px 8px;font-size:13px}
+.file-name{display:flex;gap:10px;align-items:center;min-width:0}
+.file-name b{color:var(--heading);font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.ai-hint{font-size:11px;color:#02a4c7;display:flex;gap:3px;align-items:center}
+@media(max-width:900px){.file-row{grid-template-columns:repeat(2,minmax(0,1fr))}.file-row .file-name{grid-column:1/-1}}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:600px){.seg{grid-template-columns:1fr}}
+.seg label{border:1px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;display:flex;gap:12px;align-items:flex-start;transition:.15s}
+.seg input{accent-color:var(--primary);margin-top:4px}
+.seg label:has(input:checked){border-color:var(--primary);background:var(--primary-l)}
+.seg b{color:var(--heading);display:block}
+.progress{height:8px;border-radius:8px;background:var(--border-l);overflow:hidden}
+.progress>div{height:100%;border-radius:8px}
+.cov{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:14px;align-items:center;padding:9px 0}
+.years{display:flex;gap:4px}
+.yr{flex:1;height:22px;border-radius:4px;display:grid;place-items:center;font-size:11px;font-weight:600}
+.yr.ok{background:var(--success-l);color:#5bb42b}.yr.half{background:var(--warning-l);color:#d18d00}.yr.no{background:var(--danger-l);color:var(--danger)}
+.timeline{list-style:none;margin:0;padding:0 0 0 18px;border-left:1px solid var(--border-l)}
+.timeline li{position:relative;padding:0 0 18px 14px}
+.timeline li::before{content:"";position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--c,var(--primary));box-shadow:0 0 0 4px #fff}
+.timeline b{color:var(--heading);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:10px;height:170px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;font-size:12px}
+.bar div{width:100%;max-width:34px;border-radius:6px 6px 2px 2px;background:var(--primary)}
+.bar div.alt{background:var(--info)}
+.empty{text-align:center;padding:48px 16px}
+.empty>i{font-size:54px;color:var(--border)}
+.modal-bg{position:fixed;inset:0;background:rgba(67,89,113,.5);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.modal{background:#fff;border-radius:var(--r);box-shadow:var(--shadow-lg);width:100%;max-width:480px;max-height:90vh;overflow:auto}
+.modal .card-h{padding-top:22px}
+.toast{position:fixed;right:20px;bottom:20px;background:#fff;border-radius:var(--r);box-shadow:var(--shadow-lg);padding:12px 16px;display:flex;gap:10px;align-items:center;z-index:200;border-left:4px solid var(--success);animation:tin .25s}
+.toast i{font-size:22px;color:#5bb42b}
+@keyframes tin{from{transform:translateY(20px);opacity:0}}
+.pill-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px}
+.legend span{display:flex;gap:5px;align-items:center}
+.dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+/* ---------- Site public ---------- */
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+@media(max-width:600px){.wrap{padding:0 16px}}
+.pub-head{background:#fff;box-shadow:0 1px 0 var(--border-l),0 2px 6px rgba(67,89,113,.06);position:sticky;top:0;z-index:20}
+.pub-bar{display:flex;align-items:center;gap:20px;height:68px}
+.pub-links{display:flex;gap:4px;flex:1}
+.pub-links a{padding:8px 14px;border-radius:.375rem;color:var(--body);font-weight:500}
+.pub-links a:hover{background:var(--border-l)}
+.pub-links a.on{background:var(--primary-l);color:var(--primary)}
+.pub-auth{display:flex;gap:8px;margin-left:auto}
+.hero{padding:44px 0 30px;text-align:center}
+/* Ruban d'annonces (défilant) */
+.ann{display:flex;align-items:stretch;height:44px;background:#fff;border-top:1px solid var(--border-l);box-shadow:0 2px 6px rgba(67,89,113,.05);overflow:hidden}
+.ann .lab{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:0 18px 0 max(24px,calc((100vw - 1180px)/2 + 24px));background:var(--primary-l);color:var(--primary);font-size:13px;font-weight:600;position:relative;z-index:2}
+.ann .lab::after{content:"";position:absolute;right:-14px;top:0;border-style:solid;border-width:22px 0 22px 14px;border-color:transparent transparent transparent rgba(105,108,255,.16)}
+.ann .lab i{font-size:18px}
+.ann .vp{flex:1;min-width:0;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+.ann .track{display:flex;width:max-content;height:100%;animation:defil 45s linear infinite}
+.ann:hover .track{animation-play-state:paused}
+.ann .ai{display:flex;align-items:center;gap:10px;padding:0 28px;color:var(--heading);font-size:14px;font-weight:500;white-space:nowrap;position:relative;cursor:pointer}
+.ann .ai+.ai::before{content:"";position:absolute;left:0;width:5px;height:5px;border-radius:50%;background:var(--border)}
+.ann .ai:hover{color:var(--primary)}
+.ann .th{width:30px;height:30px;border-radius:7px;display:grid;place-items:center;color:#fff;font-size:16px;flex:0 0 auto}
+@keyframes defil{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ann .track{animation:none}.ann .vp{overflow-x:auto}}
+@media(max-width:600px){.ann{height:40px}.ann .lab{padding:0 12px 0 16px}.ann .lab span{display:none}.ann .ai{font-size:13px;padding:0 20px}.ann .th{width:26px;height:26px;font-size:14px}}
+/* Publicités : discrètes, toujours marquées « Sponsorisé » */
+.hero-row{display:grid;grid-template-columns:220px minmax(0,1fr) 220px;gap:32px;align-items:center}
+/* L'affiche de l'annonceur est affichée telle quelle ; la plateforme n'ajoute que le bouton d'action. */
+.ad{display:block;background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;position:relative;transition:.15s}
+.ad:hover{box-shadow:var(--shadow-lg)}
+.ad .spon{position:absolute;top:8px;left:8px;background:rgba(255,255,255,.92);color:var(--muted);font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;border-radius:4px;padding:2px 6px;z-index:1}
+.ad .poster{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;cursor:zoom-in;background:var(--border-l)}
+.ad .act{padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ad .act .tag{font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted)}
+.ad.ad-m{display:none}
+/* Mobile et tablette : aperçu de l'affiche (haut), plein écran au toucher */
+.ad-m .poster{aspect-ratio:auto;height:190px;object-position:top}
+.ad-m .act{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ad-m .act .btn{flex:0 0 auto}
+.ad-m .act .nm{flex:1;min-width:0;font-size:13px;color:var(--heading);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ad-m .act .nm small{display:block;font-size:11px;color:var(--muted);font-weight:500}
+.ad-m .zoom{position:absolute;right:8px;top:150px;background:rgba(0,0,0,.55);color:#fff;font-size:12px;border-radius:50rem;padding:3px 10px;display:flex;gap:4px;align-items:center;pointer-events:none}
+.ad-feed{margin:12px 24px;box-shadow:none;border:1px solid var(--border-l)}
+@media(max-width:1100px){
+  .hero-row{grid-template-columns:minmax(0,1fr)}
+  .hero-row>.ad{display:none}
+  .ad.ad-m{display:block}
+  .ad-top{max-width:700px;margin:14px auto 0;text-align:left}
+}
+@media(max-width:600px){.ad-feed{margin:12px 16px}}
+.lightbox{position:fixed;inset:0;z-index:90;background:rgba(20,24,33,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+.lightbox img{max-width:min(520px,100%);max-height:calc(100vh - 120px);border-radius:.5rem;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.lightbox .x{position:absolute;top:12px;right:12px;color:#fff;background:rgba(255,255,255,.15);border:0;border-radius:50%;width:40px;height:40px;font-size:24px;display:grid;place-items:center;cursor:pointer}
+.hero h1{font-size:32px;line-height:1.25;margin-bottom:10px}
+.hero h1 span{color:var(--primary)}
+.hero p{max-width:620px;margin:0 auto}
+.hero-search{max-width:700px;margin:24px auto 0;display:flex;align-items:center;gap:8px;background:#fff;padding:8px 8px 8px 16px;border-radius:var(--r);box-shadow:var(--shadow)}
+.hero-search i{font-size:22px;color:var(--muted)}
+.hero-search input{flex:1;min-width:0;border:0;outline:0;font-size:16px;background:none}
+.hero-stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hero-stats span{background:#fff;border-radius:50rem;padding:5px 14px;font-size:13px;box-shadow:var(--shadow)}
+.hero-stats b{color:var(--primary)}
+@media(max-width:600px){.hero{padding:28px 0 20px}.hero h1{font-size:24px}.hero-search .btn span{display:none}}
+.pub-grid{display:grid;grid-template-columns:280px minmax(0,1fr);gap:24px;align-items:start;padding-bottom:32px}
+.pub-grid .filt{position:sticky;top:88px}
+.filt .field{margin-bottom:14px}
+.filt-btn,.sheet-foot,.grip,.sheet-bg,.filt .m-only{display:none}
+/* Mobile : filtres dans un bottom sheet */
+@media(max-width:900px){
+  .pub-grid{grid-template-columns:minmax(0,1fr)}
+  .filt-btn{display:inline-flex}
+  .pub-grid .filt{position:fixed;left:0;right:0;bottom:0;top:auto;z-index:60;border-radius:16px 16px 0 0;max-height:85vh;overflow-y:auto;
+    transform:translateY(105%);transition:transform .28s ease;box-shadow:0 -6px 24px rgba(67,89,113,.25)}
+  .pub-grid .filt.open{transform:none}
+  .grip{display:block;width:42px;height:4px;border-radius:4px;background:var(--border);margin:10px auto 0}
+  .sheet-bg.open{display:block;position:fixed;inset:0;background:rgba(67,89,113,.45);z-index:55}
+  .sheet-foot{display:block;position:sticky;bottom:0;background:#fff;padding:12px 16px 16px;border-top:1px solid var(--border-l)}
+  .pub-grid .filt .card-h .x{display:inline-flex}
+  .pub-grid .filt .m-only{display:block}
+  .hero-stats{display:none}
+  #fsort{display:none}
+}
+.filt .card-h .x{display:none}
+.res-tools{display:flex;gap:8px;align-items:center}
+.res-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 24px}
+.res-h .select{width:auto;padding:6px 10px;font-size:14px}
+.more{display:flex;justify-content:center;padding:16px;border-top:1px solid var(--border-l)}
+.back{display:inline-flex;align-items:center;gap:4px;font-size:14px;margin:24px 0 10px}
+.detail{padding-bottom:32px}
+.fab{position:fixed;right:24px;bottom:24px;width:58px;height:58px;border-radius:50%;border:0;background:var(--primary);color:#fff;
+  display:grid;place-items:center;box-shadow:0 6px 18px rgba(105,108,255,.45);cursor:pointer;z-index:35;transition:transform .15s}
+.fab i{font-size:32px}
+.fab:hover{transform:scale(1.07)}
+.fab-blue{background:#2f80ed;box-shadow:0 6px 18px rgba(47,128,237,.45)}
+.sec{font-size:13px;color:var(--heading);margin:4px 0 12px;font-weight:600;display:flex;align-items:center;gap:6px}
+.input.inv,.select.inv{border-color:var(--danger)}
+.form-err{color:var(--danger);font-size:13px;margin:-4px 0 10px;display:none}
+.drop.ok{border-style:solid;border-color:#5bb42b;background:var(--success-l)}
+.drop.inv{border-color:var(--danger)}
+.modal.wide{max-width:560px}
+.detail-tags{display:flex;gap:6px;flex-wrap:wrap;margin:-8px 0 20px}
+.m-actions{display:none}
+@media(max-width:700px){
+  .detail{padding-bottom:100px}
+  .back{margin:16px 0 8px}
+  .detail .page-title{margin-bottom:14px}
+  .detail .page-title h4{font-size:19px;line-height:1.35}
+  .detail .page-title h4 .crumb{display:block;font-size:14px;margin-top:2px}
+  .detail .top-actions{display:none!important}
+  .detail-tags{margin:0 0 16px}
+  .detail .card-b.sheet-wrap{padding:8px}
+  .paper{padding:18px 16px;font-size:14px;min-height:0;box-shadow:none}
+  .paper .ph{flex-direction:column;gap:6px;font-size:11px}
+  .paper .ph span:last-child{text-align:left!important}
+  .paper h3{font-size:16px}
+  .paper .sub{font-size:12px}
+  .kv{grid-template-columns:minmax(0,1fr);gap:2px}
+  .kv dd{margin-bottom:10px}
+  .m-actions{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;padding:12px 16px;gap:10px;box-shadow:0 -2px 12px rgba(67,89,113,.15)}
+  .m-actions .btn-primary{flex:1;justify-content:center}
+  .fab{right:16px;bottom:16px}
+  .fab-up{bottom:86px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SITE PUBLIC ================= -->
+<section id="public">
+  <header class="pub-head"><div class="wrap pub-bar">
+    <a href="#" class="brand" onclick="S.f=emptyF();go('annuaire');return false"><div class="brand-logo"><i class='bx bxs-book-bookmark'></i></div>annalia</a>
+    <nav class="pub-links hide-sm"><a href="#" class="on" onclick="go('annuaire');return false">Annuaire</a><a href="#" onclick="openContrib();return false">Proposer un document</a></nav>
+    <div class="pub-auth" id="pubAuth"></div>
+  </div></header>
+  <div class="ann" id="annonces"></div>
+  <main class="wrap" id="pubView"></main>
+  <footer class="wrap footer"><span>© 2026 annalia — Annuaire des épreuves</span><span>Contenus publiés avec l'accord des départements · <a href="#">Signaler un contenu</a></span></footer>
+</section>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="hidden">
+  <div class="auth">
+    <a href="#" class="back" onclick="go('annuaire');return false" style="margin-top:0"><i class='bx bx-chevron-left'></i>Retour à l'annuaire</a>
+    <div class="card">
+      <div class="card-b">
+        <div class="brand" style="justify-content:center;margin-bottom:22px"><div class="brand-logo"><i class='bx bxs-book-bookmark'></i></div>annalia</div>
+        <div id="loginForm">
+          <h4 style="font-size:20px;margin-bottom:4px">Connexion 👋</h4>
+          <p class="muted" style="margin:0 0 20px">Espace réservé aux délégués de classe et à l'administration.</p>
+          <label class="lbl">Je suis</label>
+          <div class="roles" id="roles" style="grid-template-columns:repeat(2,1fr)">
+            <div class="role on" data-role="delegue"><i class='bx bx-id-card'></i>Délégué</div>
+            <div class="role" data-role="admin"><i class='bx bx-shield-quarter'></i>Administrateur</div>
+          </div>
+          <div class="field"><label class="lbl">E-mail ou téléphone</label><input class="input" id="loginId" value="delegue.l2info@univ.example"></div>
+          <div class="field">
+            <div style="display:flex;justify-content:space-between"><label class="lbl">Mot de passe</label><a class="small" href="#">Mot de passe oublié ?</a></div>
+            <div class="input-group"><i class='bx bx-lock-alt'></i><input class="input" type="password" value="motdepasse"></div>
+          </div>
+          <div class="field"><label class="check"><input type="checkbox" checked> Rester connecté</label></div>
+          <button class="btn btn-primary btn-block" id="doLogin">Se connecter</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" class="hidden">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-logo"><i class='bx bxs-book-bookmark'></i></div>annalia</div>
+    <ul class="menu" id="menu"></ul>
+    <div class="side-foot" id="sideFoot"></div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+  <nav class="bnav" id="bnav"></nav>
+  <div id="mSheetBg"></div>
+  <div class="msheet" id="msheet"></div>
+  <div class="main">
+    <nav class="navbar">
+      <button class="btn btn-ghost btn-icon burger" id="burger"><i class='bx bx-menu' style="font-size:24px"></i></button>
+      <div class="search"><i class='bx bx-search' style="font-size:20px"></i><input id="globalSearch" placeholder="Rechercher une épreuve, une matière, un code UE…"></div>
+      <span class="badge b-primary hide-sm" id="roleBadge"></span>
+      <button class="btn btn-ghost btn-icon hide-sm" style="position:relative"><i class='bx bx-bell' style="font-size:22px"></i><span style="position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:var(--danger)"></span></button>
+      <div class="user-menu">
+        <div class="avatar av-p" id="avatar" style="cursor:pointer"></div>
+        <div class="dropdown hidden" id="dropdown"></div>
+      </div>
+    </nav>
+    <main class="content" id="view"></main>
+    <footer class="footer"><span>© 2026 annalia — maquette du module Annuaire des épreuves</span><span>Contenus publiés avec l'accord du département</span></footer>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+/* ===================== DONNÉES FICTIVES ===================== */
+const DEPTS = ["Informatique","Mathématiques","Physique","Biologie","Économie","Droit"];
+const MATIERES = [
+  {code:"INF211",nom:"Algorithmique et structures de données",niv:"L2",sem:"S3",ens:"Dr Nkoulou"},
+  {code:"INF221",nom:"Bases de données",niv:"L2",sem:"S3",ens:"Pr Fotso"},
+  {code:"INF231",nom:"Systèmes d'exploitation",niv:"L2",sem:"S4",ens:"Dr Ewane"},
+  {code:"INF241",nom:"Réseaux informatiques",niv:"L2",sem:"S4",ens:"Dr Mbia"},
+  {code:"MAT201",nom:"Analyse 3",niv:"L2",sem:"S3",ens:"Pr Tchakounté"},
+  {code:"MAT221",nom:"Probabilités et statistiques",niv:"L2",sem:"S4",ens:"Dr Abena"},
+  {code:"INF111",nom:"Introduction à la programmation",niv:"L1",sem:"S1",ens:"Dr Nkoulou"},
+  {code:"INF311",nom:"Génie logiciel",niv:"L3",sem:"S5",ens:"Pr Fotso"},
+];
+const ANNEES = ["2025-2026","2024-2025","2023-2024","2022-2023"];
+/* Annonces : une image et un texte court. Publicités : deux emplacements. */
+const ANNONCES = [
+  {t:"Les sujets de SN 2025-2026 du semestre 1 sont en ligne",ic:"bx-file",g:"linear-gradient(135deg,#696cff,#8f91ff)",du:"28/12/2026",au:"15/01/2027",on:true},
+  {t:"Inscriptions pédagogiques du S2 : jusqu'au 15 janvier",ic:"bx-calendar",g:"linear-gradient(135deg,#03c3ec,#2f80ed)",du:"20/12/2026",au:"15/01/2027",on:true},
+  {t:"Nouveau : corrigés officiels en Mathématiques L2",ic:"bx-check-double",g:"linear-gradient(135deg,#71dd37,#28c76f)",du:"22/12/2026",au:"31/01/2027",on:true},
+  {t:"Maintenance de la plateforme le dimanche 4 janvier, de 2 h à 4 h",ic:"bx-wrench",g:"linear-gradient(135deg,#ffab00,#ff7a00)",du:"01/01/2027",au:"04/01/2027",on:false},
+];
+const ADS = {
+  gauche:{an:"Intelligentsia Corporation",img:"img/pub-1.jpg",bouton:"souscrire",lien:"https://intelligentsia.example/prepa",tel:"693 239 920",du:"01/12/2026",au:"31/01/2027",vues:12480,clics:312},
+  droite:{an:"ENSET Douala",img:"img/pub-2.jpg",bouton:"contacter",lien:"https://www.enset-douala.cm",tel:"655 912 720",du:"15/12/2026",au:"15/02/2027",vues:9874,clics:158},
+};
+const BOUTONS = {contacter:{t:"Contacter",i:"bxl-whatsapp"},souscrire:{t:"Souscrire",i:"bx-edit"}};
+let EXAMS = [];
+(function seed(){
+  let id=1;
+  const corrs=["officiel","etudiant","aucun","officiel","etudiant","aucun","aucun"];
+  MATIERES.forEach((m,mi)=>{
+    ANNEES.forEach((a,ai)=>{
+      ["CC","SN"].forEach((t,ti)=>{
+        if((mi+ai+ti)%5===4) return; // trous dans la collection
+        if(a==="2025-2026" && t==="SN") return;
+        EXAMS.push({id:id++,type:t,code:m.code,matiere:m.nom,niv:m.niv,sem:m.sem,ens:m.ens,dept:"Informatique",annee:a,
+          corrige:corrs[(mi*3+ai+ti)%corrs.length],nbCorr:((mi+ai)%3),pages:2+((mi+ti)%3),vues:120+((mi*37+ai*53+ti*11)%880),
+          par:["Délégué L2","Délégué L1","Délégué L3","Administration"][(mi+ai)%4],ajout:`${10+((mi+ai)%18)}/${(ai%9)+1}/2026`});
+      });
+    });
+  });
+})();
+const QUESTIONS = {
+  INF211:["Écrire un algorithme récursif calculant la hauteur d'un arbre binaire. Donner sa complexité.","Comparer le tri fusion et le tri rapide (meilleur cas, pire cas, mémoire).","Implémenter une pile à l'aide de deux files. Justifier la complexité amortie."],
+  INF221:["Donner le schéma relationnel correspondant au modèle E/A fourni en annexe.","Écrire en SQL : la liste des étudiants n'ayant validé aucune UE du semestre.","Normaliser la relation R(A,B,C,D) jusqu'en 3FN. Justifier chaque étape."],
+  MAT201:["Étudier la convergence de la série de terme général un = (−1)ⁿ / √n.","Calculer l'intégrale double de f(x,y)=xy sur le domaine D = {x²+y² ≤ 1, x ≥ 0}.","Montrer que la suite de fonctions fn(x) = xⁿ ne converge pas uniformément sur [0,1]."],
+};
+const DEFAULT_Q = ["Définir les notions principales du chapitre 1 et donner un exemple pour chacune.","Résoudre l'exercice d'application en détaillant toutes les étapes du raisonnement.","Discuter les limites de la méthode présentée en cours. (Réponse argumentée)"];
+
+const USERS = {
+  etudiant:{nom:"Awa Mballa",ini:"AM",av:"av-p",info:"L2 Informatique",label:"Étudiant"},
+  delegue:{nom:"Junior Essomba",ini:"JE",av:"av-s",info:"Délégué · L2 Informatique",label:"Délégué de classe"},
+  admin:{nom:"Mme Ngo Bayiha",ini:"NB",av:"av-w",info:"Administration · Faculté des sciences",label:"Administrateur"},
+};
+const CONTRIBS = [
+  {id:1,etu:"Paul Atangana",mat:"22S1871",classe:"L2 Info · Génie logiciel",ini:"PA",av:"av-i",type:"Corrigé",doc:"INF221 · SN 2024-2025",date:"Il y a 2 h",fichier:"corrige_bdd_sn.pdf"},
+  {id:2,etu:"Anonyme",mat:"23S0412",classe:"L2 Info · Réseaux et télécoms",ini:"?",av:"av-d",type:"Épreuve",doc:"INF241 · CC 2025-2026",date:"Il y a 5 h",fichier:"photo_cc_reseaux.jpg"},
+  {id:3,etu:"Ibrahim Moussa",mat:"22S2290",classe:"L2 Info · Science des données",ini:"IM",av:"av-p",type:"Corrigé",doc:"MAT201 · CC 2023-2024",date:"Hier",fichier:"analyse3_cc_corr.pdf"},
+];
+const FILIERES = {Informatique:["Génie logiciel","Réseaux et télécoms","Science des données"],Mathématiques:["Mathématiques fondamentales","Statistiques"],
+  Physique:["Physique fondamentale","Énergétique"],Biologie:["Biologie animale","Biologie végétale"],Économie:["Économie générale","Gestion"],Droit:["Droit privé","Droit public"]};
+const SIGNALS = [
+  {id:1,doc:"INF231 · SN 2023-2024",motif:"Mauvaise matière / mauvais classement",par:"Étudiant L2",date:"Il y a 1 h",niv:"b-warning"},
+  {id:2,doc:"MAT221 · CC 2024-2025 — corrigé",motif:"Erreur dans le corrigé (exercice 2)",par:"Étudiant L2",date:"Il y a 3 h",niv:"b-info"},
+  {id:3,doc:"INF311 · SN 2022-2023",motif:"Document illisible",par:"Délégué L3",date:"Hier",niv:"b-secondary"},
+  {id:4,doc:"INF221 · CC 2025-2026",motif:"Publication non autorisée par l'enseignant",par:"Dr Fotso",date:"Hier",niv:"b-danger"},
+];
+const DELEGUES = [
+  {nom:"Junior Essomba",ini:"JE",av:"av-s",classe:"L2 Informatique",depots:34,statut:"Actif",der:"Aujourd'hui"},
+  {nom:"Mireille Owona",ini:"MO",av:"av-p",classe:"L1 Informatique",depots:21,statut:"Actif",der:"Il y a 2 j"},
+  {nom:"Samuel Kamga",ini:"SK",av:"av-i",classe:"L3 Informatique",depots:17,statut:"Actif",der:"Il y a 4 j"},
+  {nom:"Fatou Bello",ini:"FB",av:"av-w",classe:"L2 Mathématiques",depots:9,statut:"Actif",der:"Il y a 1 sem."},
+  {nom:"Éric Manga",ini:"EM",av:"av-d",classe:"L1 Physique",depots:0,statut:"Invité",der:"—"},
+];
+
+/* ===================== ÉTAT ===================== */
+function emptyF(){return {q:"",dept:"",niv:"",mat:"",ens:"",type:"",annee:"",corr:false};}
+const ENSEIGNANTS=[...new Set(MATIERES.map(m=>m.ens))].sort((a,b)=>a.replace(/^\S+ /,"").localeCompare(b.replace(/^\S+ /,"")));
+const S = {role:"delegue", logged:false, route:"annuaire", param:null, sort:"recent", limit:10,
+  f:emptyF(), files:[]};
+
+const MENUS = {
+  delegue:[
+    {h:"Ma classe"},
+    {r:"tableau",i:"bx-home-circle",t:"Tableau de bord"},
+    {r:"deposer",i:"bx-cloud-upload",t:"Déposer des documents"},
+    {r:"depots",i:"bx-folder-open",t:"Mes dépôts"},
+    {r:"validation",i:"bx-check-shield",t:"Propositions reçues",c:()=>CONTRIBS.length},
+    {h:"Site public"},
+    {r:"annuaire",i:"bx-globe",t:"Voir l'annuaire"},
+  ],
+  admin:[
+    {h:"Pilotage"},
+    {r:"admin",i:"bx-home-circle",t:"Tableau de bord"},
+    {r:"validation",i:"bx-check-shield",t:"Propositions à valider",c:()=>CONTRIBS.length},
+    {r:"signalements",i:"bx-flag",t:"Signalements",c:()=>SIGNALS.length},
+    {r:"delegues",i:"bx-group",t:"Délégués"},
+    {r:"referentiel",i:"bx-sitemap",t:"Départements et matières"},
+    {h:"Contenus"},
+    {r:"deposer",i:"bx-cloud-upload",t:"Import en lot"},
+    {h:"Site public"},
+    {r:"annonces",i:"bx-broadcast",t:"Annonces et publicités"},
+    {r:"annuaire",i:"bx-globe",t:"Voir l'annuaire"},
+  ],
+};
+const HOME = {delegue:"tableau",admin:"admin"};
+const PUBLIC = ["annuaire","epreuve"];
+
+/* ===================== OUTILS ===================== */
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const opts = (arr,sel,all)=> (all?`<option value="">${all}</option>`:"")+arr.map(v=>`<option ${v===sel?"selected":""}>${v}</option>`).join("");
+function corrBadge(c){
+  return {officiel:`<span class="badge b-success"><i class='bx bxs-badge-check'></i>Corrigé officiel</span>`,
+          etudiant:`<span class="badge b-info"><i class='bx bx-user-check'></i>Corrigé étudiant</span>`,
+          aucun:`<span class="badge b-secondary">Sans corrigé</span>`}[c];
+}
+const typeBadge = t=> t==="CC"?`<span class="badge b-primary">CC</span>`:`<span class="badge b-warning">SN</span>`;
+function toast(msg){const d=document.createElement("div");d.className="toast";d.innerHTML=`<i class='bx bxs-check-circle'></i><span>${msg}</span>`;document.body.appendChild(d);setTimeout(()=>d.remove(),2600);}
+function modal(title,body,okLabel,onOk){
+  $("#modalRoot").innerHTML=`<div class="modal-bg" id="mbg"><div class="modal"><div class="card-h"><h5>${title}</h5><button class="btn btn-ghost btn-icon" data-close><i class='bx bx-x' style="font-size:22px"></i></button></div>
+  <div class="card-b">${body}<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px"><button class="btn btn-ghost" data-close>Annuler</button><button class="btn btn-primary" id="mok">${okLabel}</button></div></div></div></div>`;
+  $("#mbg").addEventListener("click",e=>{if(e.target.id==="mbg"||e.target.closest("[data-close]"))$("#modalRoot").innerHTML="";});
+  $("#mok").onclick=()=>{if(onOk&&onOk()===false)return;$("#modalRoot").innerHTML="";};
+}
+function closeSide(){$("#sidebar").classList.remove("open");$("#backdrop").classList.remove("open");mSheet(false);}
+function mSheet(open){const m=$("#msheet");if(!m)return;m.classList.toggle("open",open);$("#mSheetBg").classList.toggle("open",open);document.body.style.overflow=open?"hidden":"";}
+function doLogout(){S.logged=false;$("#dropdown").classList.add("hidden");go("annuaire");toast("Vous êtes déconnecté");}
+
+/* ===================== NAVIGATION ===================== */
+function go(route,param){
+  if(!PUBLIC.includes(route)&&route!=="login"&&!S.logged) route="login";
+  S.route=route;S.param=param??null;
+  history.replaceState(null,"","#"+route+(param?"/"+param:""));
+  const pub=PUBLIC.includes(route), login=route==="login";
+  $("#public").classList.toggle("hidden",!pub);
+  $("#login").classList.toggle("hidden",!login);
+  $("#app").classList.toggle("hidden",pub||login);
+  document.body.style.overflow="";
+  if(pub){$("#view").innerHTML="";renderPublic();}
+  else if(!login){$("#pubView").innerHTML="";render();}
+  window.scrollTo(0,0);closeSide();
+}
+
+/* ===================== LOGIN ===================== */
+document.querySelectorAll(".role").forEach(r=>r.onclick=()=>{
+  document.querySelectorAll(".role").forEach(x=>x.classList.remove("on"));r.classList.add("on");S.role=r.dataset.role;
+  $("#loginId").value={delegue:"delegue.l2info@univ.example",admin:"admin.fs@univ.example"}[S.role];
+});
+$("#doLogin").onclick=enter;
+function enter(){
+  S.logged=true;
+  const u=USERS[S.role];
+  $("#avatar").textContent=u.ini;$("#avatar").className="avatar "+u.av;
+  $("#roleBadge").textContent=u.label;
+  $("#dropdown").innerHTML=`<div style="display:flex;gap:10px;align-items:center;padding:8px 18px 10px"><div class="avatar ${u.av}">${u.ini}</div><div><b style="color:var(--heading)">${u.nom}</b><div class="small muted">${u.info}</div></div></div><hr>
+   <a href="#"><i class='bx bx-user'></i>Mon profil</a><a href="#" onclick="go('annuaire');return false"><i class='bx bx-globe'></i>Voir le site public</a><hr><a href="#" id="logout"><i class='bx bx-power-off'></i>Se déconnecter</a>`;
+  $("#logout").onclick=e=>{e.preventDefault();doLogout();};
+  $("#sideFoot").innerHTML = S.role==="delegue" ? `<div class="upgrade"><b>L2 Informatique</b><br>Couverture des épreuves : 78 %</div>`
+    : `<div class="upgrade"><b>Faculté des sciences</b><br>6 départements · 42 délégués</div>`;
+  go(HOME[S.role]);
+}
+$("#avatar").onclick=e=>{e.stopPropagation();$("#dropdown").classList.toggle("hidden");};
+document.addEventListener("click",e=>{if(!e.target.closest(".user-menu"))$("#dropdown").classList.add("hidden");});
+$("#burger").onclick=()=>{$("#sidebar").classList.add("open");$("#backdrop").classList.add("open");};
+$("#backdrop").onclick=closeSide;
+$("#globalSearch").addEventListener("keydown",e=>{if(e.key==="Enter"){S.f.q=e.target.value;go("annuaire");}});
+
+/* ===================== ESPACES CONNECTÉS ===================== */
+/* Barre du bas : 4 rubriques + Menu */
+const BNAV={delegue:["tableau","deposer","depots","validation"],admin:["admin","validation","signalements","delegues"]};
+const SHORT={tableau:"Accueil",admin:"Accueil",depots:"Dépôts",validation:"Propositions",signalements:"Signalements",delegues:"Délégués"};
+function renderBottomNav(){
+  const items=MENUS[S.role].filter(m=>!m.h), main=BNAV[S.role], u=USERS[S.role];
+  const label=m=>SHORT[m.r]||(m.r==="deposer"?(S.role==="admin"?"Import":"Déposer"):m.t);
+  const rest=items.filter(m=>!main.includes(m.r));
+  const inMenu=!main.includes(S.route);
+  $("#bnav").innerHTML=main.map(r=>{const m=items.find(x=>x.r===r),n=m.c?m.c():0;
+    return `<a href="#" data-r="${r}" class="${S.route===r?"on":""}"><span class="ico"><i class='bx ${m.i}'></i></span><span class="l">${label(m)}</span>${n?`<span class="nb">${n}</span>`:""}</a>`;}).join("")+
+    `<a href="#" id="bMenu" class="${inMenu?"on":""}"><span class="ico"><i class='bx bx-menu'></i></span><span class="l">Menu</span></a>`;
+  $("#msheet").innerHTML=`<div class="grip"></div>
+    <div class="who"><div class="avatar ${u.av}">${u.ini}</div><div style="flex:1;min-width:0"><b style="color:var(--heading)">${u.nom}</b><div class="small muted">${u.info}</div></div><button class="btn btn-ghost btn-icon" id="mClose"><i class='bx bx-x' style="font-size:22px"></i></button></div>
+    <div class="tiles-h">Rubriques</div>
+    <div class="tiles">${rest.map(m=>`<a href="#" class="tile ${S.route===m.r?"on":""}" data-r="${m.r}"><span class="ti"><i class='bx ${m.i}'></i></span><span class="tl">${m.t}</span>${m.c&&m.c()?`<span class="nb">${m.c()}</span>`:""}</a>`).join("")}</div>
+    <div class="tiles-h">Mon compte</div>
+    <div class="tiles"><a href="#" class="tile"><span class="ti"><i class='bx bx-user'></i></span><span class="tl">Mon profil</span></a>
+      <a href="#" class="tile"><span class="ti"><i class='bx bx-cog'></i></span><span class="tl">Paramètres</span></a>
+      <a href="#" class="tile danger" id="mLogout"><span class="ti"><i class='bx bx-power-off'></i></span><span class="tl">Se déconnecter</span></a></div>`;
+  document.querySelectorAll("#bnav a[data-r], #msheet a[data-r]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.r);});
+  $("#bMenu").onclick=e=>{e.preventDefault();mSheet(true);};
+  $("#mClose").onclick=$("#mSheetBg").onclick=()=>mSheet(false);
+  $("#mLogout").onclick=e=>{e.preventDefault();doLogout();};
+}
+function renderMenu(){
+  renderBottomNav();
+  $("#menu").innerHTML=MENUS[S.role].map(m=>m.h?`<li class="menu-h">${m.h}</li>`:
+   `<li><a href="#" data-r="${m.r}" class="${S.route===m.r?"on":""}"><i class='bx ${m.i}'></i><span>${m.t}</span>
+   ${m.c?`<span class="badge b-danger count">${m.c()}</span>`:""}</a></li>`).join("");
+  $("#menu").querySelectorAll("a").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.r);});
+}
+function title(h,crumb,actions=""){return `<div class="page-title"><h4><span class="crumb">${crumb} /</span> ${h}</h4><div style="display:flex;gap:8px;flex-wrap:wrap">${actions}</div></div>`;}
+function render(){
+  renderMenu();
+  const fn={tableau:vTableau,deposer:vDeposer,depots:vDepots,validation:vValidation,admin:vAdmin,
+            signalements:vSignalements,delegues:vDelegues,referentiel:vReferentiel,annonces:vAnnonces}[S.route]||vTableau;
+  $("#view").innerHTML=fn();
+  bind[S.route]&&bind[S.route]();
+}
+const bind={};
+
+/* ===================== SITE PUBLIC ===================== */
+function renderAnnonces(){
+  const act=ANNONCES.filter(a=>a.on);
+  const item=(a,i)=>`<a class="ai" data-a="${i}"><span class="th" style="background:${a.g}"><i class='bx ${a.ic}'></i></span>${esc(a.t)}</a>`;
+  // Le contenu est doublé pour un défilement continu, sans saut.
+  $("#annonces").innerHTML=act.length?`<div class="lab"><i class='bx bx-broadcast'></i><span>Annonces</span></div>
+    <div class="vp"><div class="track">${act.map(item).join("")}${act.map(item).join("")}</div></div>`:"";
+  $("#annonces").classList.toggle("hidden",!act.length);
+  document.querySelectorAll("#annonces .ai").forEach(el=>el.onclick=()=>{const a=act[el.dataset.a];
+    modal("Annonce",`<div style="height:150px;border-radius:.5rem;background:${a.g};display:grid;place-items:center;color:#fff;font-size:56px;margin-bottom:14px"><i class='bx ${a.ic}'></i></div><p style="font-size:16px;color:var(--heading);font-weight:500;margin:0 0 4px">${esc(a.t)}</p><p class="small muted" style="margin:0 0 6px">Publiée le ${a.du}</p>`,"Fermer",()=>{});});
+}
+function adHtml(k,cls=""){
+  const a=ADS[k], b=BOUTONS[a.bouton];
+  const btn=`<button class="btn btn-primary btn-sm" onclick="adAction('${k}');return false"><i class='bx ${b.i}'></i>${b.t}</button>`;
+  if(cls) return `<div class="ad ad-m ${cls}">
+    <img class="poster" src="${a.img}" alt="Publicité ${esc(a.an)}" onclick="adZoom('${k}')"><span class="zoom"><i class='bx bx-expand'></i>Voir l'affiche</span>
+    <div class="act"><div class="nm">${esc(a.an)}<small>Sponsorisé</small></div>${btn}</div></div>`;
+  return `<div class="ad"><img class="poster" src="${a.img}" alt="Publicité ${esc(a.an)}" onclick="adZoom('${k}')"><div class="act"><span class="tag">Sponsorisé</span>${btn}</div></div>`;
+}
+function adAction(k){
+  const a=ADS[k];
+  if(a.bouton==="souscrire"){toast(`Ouverture de la page d'inscription de ${a.an} (maquette)`);return;}
+  modal(`Contacter ${esc(a.an)}`,`<div style="display:grid;gap:10px;margin-bottom:6px">
+    <a class="btn btn-label" href="#" onclick="toast('Ouverture de WhatsApp (maquette)');return false"><i class='bx bxl-whatsapp'></i>WhatsApp · ${a.tel}</a>
+    <a class="btn btn-label" href="#" onclick="toast('Appel (maquette)');return false"><i class='bx bx-phone'></i>Appeler · ${a.tel}</a>
+    <a class="btn btn-label" href="#" onclick="toast('Ouverture du site (maquette)');return false"><i class='bx bx-globe'></i>Site web</a></div>`,"Fermer",()=>{});
+}
+function adZoom(k){
+  const a=ADS[k], b=BOUTONS[a.bouton], d=document.createElement("div");
+  d.className="lightbox";
+  d.innerHTML=`<button class="x" aria-label="Fermer"><i class='bx bx-x'></i></button><img src="${a.img}" alt="Publicité ${esc(a.an)}"><button class="btn btn-primary"><i class='bx ${b.i}'></i>${b.t}</button>`;
+  d.onclick=e=>{if(e.target.closest(".btn-primary")){d.remove();adAction(k);}else if(e.target===d||e.target.closest(".x"))d.remove();};
+  document.body.appendChild(d);
+}
+function renderPublic(){
+  renderAnnonces();
+  $("#pubAuth").innerHTML = S.logged
+    ? `<button class="btn btn-primary" onclick="go(HOME[S.role])"><i class='bx bx-grid-alt'></i>Mon espace</button>`
+    : `<button class="btn btn-primary" onclick="go('login')"><i class='bx bx-log-in'></i>Se connecter</button>`;
+  $("#pubView").innerHTML = S.route==="epreuve" ? vEpreuve() : vAnnuaire();
+  S.route==="epreuve" ? bindEpreuve() : bindAnnuaire();
+}
+
+function filtered(){
+  const f=S.f,q=f.q.toLowerCase().trim();
+  const l=EXAMS.filter(e=>(!f.dept||e.dept===f.dept)&&(!f.niv||e.niv===f.niv)&&(!f.mat||e.code===f.mat)&&(!f.ens||e.ens===f.ens)&&(!f.type||e.type===f.type)
+    &&(!f.annee||e.annee===f.annee)&&(!f.corr||e.corrige!=="aucun")&&(!q||(e.matiere+" "+e.code+" "+e.ens).toLowerCase().includes(q)));
+  return S.sort==="vues" ? l.sort((a,b)=>b.vues-a.vues) : l.sort((a,b)=>b.annee.localeCompare(a.annee)||a.code.localeCompare(b.code));
+}
+function examRow(e){
+  const c=e.type==="CC"?"b-primary":"b-warning";
+  return `<div class="exam" data-id="${e.id}">
+    <div class="doc ${c}"><i class='bx bxs-file-pdf'></i><span>${e.type}</span></div>
+    <div class="info"><div class="t">${e.code} — ${esc(e.matiere)}</div>
+      <div class="meta"><span><i class='bx bx-calendar'></i>${e.annee}</span><span class="opt"><i class='bx bx-buildings'></i>${e.dept}</span><span><i class='bx bx-layer'></i>${e.niv} · ${e.sem}</span><span class="opt"><i class='bx bx-user'></i>${e.ens}</span></div></div>
+    <div class="right">${typeBadge(e.type)} ${corrBadge(e.corrige)}
+      <button class="btn btn-ghost btn-icon dlb" title="Télécharger"><i class='bx bx-download' style="color:var(--primary)"></i></button></div>
+  </div>`;
+}
+function matOptions(){
+  return MATIERES.filter(m=>!S.f.niv||m.niv===S.f.niv).map(m=>`<option value="${m.code}" ${S.f.mat===m.code?"selected":""}>${m.code} — ${m.nom}</option>`).join("");
+}
+function vAnnuaire(){
+  const f=S.f, nCorr=EXAMS.filter(e=>e.corrige!=="aucun").length;
+  return `<section class="hero"><div class="hero-row">${adHtml("gauche")}<div>
+    <h1>Les épreuves et corrigés <span>de votre université</span></h1>
+    <p class="muted">Sujets de CC et de SN des années précédentes, classés par département et par matière. Accès libre, sans inscription.</p>
+    <div class="hero-search"><i class='bx bx-search'></i><input id="fq" placeholder="Matière, code UE ou enseignant…" value="${esc(f.q)}"><button class="btn btn-primary" id="fgo"><i class='bx bx-search'></i><span>Rechercher</span></button></div>
+    ${adHtml("gauche","ad-row ad-top")}
+    <div class="hero-stats"><span><b>${EXAMS.length}</b> épreuves</span><span><b>${nCorr}</b> corrigés</span><span><b>${DEPTS.length}</b> départements</span><span><b>4</b> années</span></div>
+  </div>${adHtml("droite")}</div></section>
+  <div class="pub-grid">
+    <div class="sheet-bg" id="sheetBg"></div>
+    <aside class="card filt" id="filt">
+      <div class="grip"></div>
+      <div class="card-h"><h5>Filtres</h5><div style="display:flex;gap:6px;align-items:center"><a href="#" id="freset" class="small"><i class='bx bx-reset'></i> Réinitialiser</a><button class="btn btn-ghost btn-icon x" id="closeX" title="Fermer"><i class='bx bx-x' style="font-size:22px"></i></button></div></div>
+      <div class="card-b">
+        <div class="field m-only"><label class="lbl">Trier par</label><select class="select" id="fsort2"><option value="recent" ${S.sort==="recent"?"selected":""}>Plus récentes</option><option value="vues" ${S.sort==="vues"?"selected":""}>Plus consultées</option></select></div>
+        <div class="field"><label class="lbl">Département</label><select class="select" id="fdept">${opts(DEPTS,f.dept,"Tous les départements")}</select></div>
+        <div class="field"><label class="lbl">Niveau</label><select class="select" id="fniv">${opts(["L1","L2","L3","M1","M2"],f.niv,"Tous les niveaux")}</select></div>
+        <div class="field"><label class="lbl">Matière</label><select class="select" id="fmat"><option value="">Toutes les matières</option>${matOptions()}</select></div>
+        <div class="field"><label class="lbl">Enseignant</label><select class="select" id="fens">${opts(ENSEIGNANTS,f.ens,"Tous les enseignants")}</select></div>
+        <div class="field"><label class="lbl">Année académique</label><select class="select" id="fannee">${opts(ANNEES,f.annee,"Toutes les années")}</select></div>
+        <div class="field"><label class="lbl">Type d'épreuve</label><div class="chips" id="ftype">${["","CC","SN"].map(t=>`<span class="chip ${f.type===t?"on":""}" data-t="${t}">${t||"Tous"}</span>`).join("")}</div></div>
+        <label class="check"><input type="checkbox" id="fcorr" ${f.corr?"checked":""}> Avec corrigé uniquement</label>
+      </div>
+      <div class="sheet-foot"><button class="btn btn-primary btn-block" id="closeF">Voir les résultats</button></div>
+    </aside>
+    <div class="card cq" id="results"></div>
+  </div>
+  <button class="fab" onclick="openContrib('Épreuve')" title="Proposer une épreuve" aria-label="Proposer une épreuve"><i class='bx bx-plus'></i></button>`;
+}
+function renderResults(){
+  const list=filtered(), shown=list.slice(0,S.limit);
+  const nAct=["dept","niv","mat","ens","type","annee","corr"].filter(k=>S.f[k]).length;
+  $("#closeF").textContent=`Voir ${list.length} épreuve${list.length>1?"s":""}`;
+  $("#results").innerHTML=`<div class="res-h"><h5>${list.length} épreuve${list.length>1?"s":""}</h5>
+     <div class="res-tools"><button class="btn btn-outline btn-sm filt-btn" id="openF"><i class='bx bx-filter-alt'></i>Filtres${nAct?` <span class="badge b-primary" style="padding:1px 7px">${nAct}</span>`:""}</button>
+     <select class="select" id="fsort"><option value="recent" ${S.sort==="recent"?"selected":""}>Plus récentes</option><option value="vues" ${S.sort==="vues"?"selected":""}>Plus consultées</option></select></div></div>
+    ${shown.length?shown.map((e,i)=>examRow(e)+(i===3?adHtml("droite","ad-row ad-feed"):"")).join(""):`<div class="empty"><i class='bx bx-file-find'></i><h5 style="margin:8px 0 4px">Aucune épreuve trouvée</h5><p class="muted" style="margin:0 0 14px">Élargissez les filtres, ou envoyez-nous ce sujet si vous l'avez.</p><button class="btn btn-label btn-sm" onclick="openContrib()"><i class='bx bx-cloud-upload'></i>Proposer un document</button></div>`}
+    ${list.length>S.limit?`<div class="more"><button class="btn btn-outline" id="fmore">Afficher plus (${list.length-S.limit} restantes)</button></div>`:""}`;
+  $("#fsort").onchange=e=>{S.sort=e.target.value;$("#fsort2").value=S.sort;renderResults();};
+  $("#openF").onclick=()=>sheet(true);
+  $("#fmore")&&($("#fmore").onclick=()=>{S.limit+=10;renderResults();});
+  bindRows();
+}
+function bindAnnuaire(){
+  const set=(k,v)=>{S.f[k]=v;S.limit=10;renderResults();};
+  let t; $("#fq").oninput=e=>{clearTimeout(t);t=setTimeout(()=>set("q",e.target.value),250);};
+  $("#fgo").onclick=()=>set("q",$("#fq").value);
+  $("#fdept").onchange=e=>set("dept",e.target.value);
+  $("#fniv").onchange=e=>{S.f.mat="";$("#fmat").innerHTML=`<option value="">Toutes les matières</option>`+matOptions();set("niv",e.target.value);};
+  $("#fmat").onchange=e=>set("mat",e.target.value);
+  $("#fens").onchange=e=>set("ens",e.target.value);
+  $("#fsort2").onchange=e=>{S.sort=e.target.value;renderResults();};
+  $("#closeF").onclick=$("#closeX").onclick=$("#sheetBg").onclick=()=>sheet(false);
+  $("#fannee").onchange=e=>set("annee",e.target.value);
+  $("#fcorr").onchange=e=>set("corr",e.target.checked);
+  document.querySelectorAll("#ftype .chip").forEach(c=>c.onclick=()=>{document.querySelectorAll("#ftype .chip").forEach(x=>x.classList.toggle("on",x===c));set("type",c.dataset.t);});
+  $("#freset").onclick=e=>{e.preventDefault();S.f=emptyF();renderPublic();};
+  renderResults();
+}
+function sheet(open){
+  $("#filt").classList.toggle("open",open);$("#sheetBg").classList.toggle("open",open);
+  document.body.style.overflow=open?"hidden":"";
+  if(!open) $("#results").scrollIntoView({block:"start",behavior:"smooth"});
+}
+function bindRows(){
+  document.querySelectorAll(".exam").forEach(r=>r.onclick=e=>{if(e.target.closest(".dlb")){toast("Téléchargement lancé (maquette)");return;}go("epreuve",r.dataset.id);});
+}
+
+/* ---------- Fiche épreuve (publique) ---------- */
+function vEpreuve(){
+  const e=EXAMS.find(x=>x.id==S.param)||EXAMS[0];
+  const qs=QUESTIONS[e.code]||DEFAULT_Q, pts=e.type==="CC"?[6,7,7]:[5,7,8];
+  const similar=EXAMS.filter(x=>x.code===e.code&&x.id!==e.id).slice(0,4);
+  const corrs = e.corrige==="aucun"?`<div class="empty" style="padding:20px 8px"><i class='bx bx-edit' style="font-size:40px"></i><p class="muted" style="margin:6px 0 12px">Pas encore de corrigé pour cette épreuve.</p><button class="btn btn-label btn-sm" onclick="openContrib('Corrigé',${e.id})"><i class='bx bx-plus'></i>Proposer un corrigé</button></div>`:
+   (e.corrige==="officiel"?`<div class="corr"><div class="avatar av-s" style="border-radius:.375rem"><i class='bx bxs-badge-check' style="font-size:20px"></i></div><div class="info"><b style="color:var(--heading)">Corrigé de l'enseignant</b><div class="small muted">${e.ens} · ${e.pages} pages</div></div><button class="btn btn-label btn-sm dlc"><i class='bx bx-download'></i></button></div>`:"")+
+   (e.nbCorr||e.corrige==="etudiant"?`<div class="corr"><div class="avatar av-i" style="border-radius:.375rem"><i class='bx bx-user-check' style="font-size:20px"></i></div><div class="info"><b style="color:var(--heading)">Corrigé proposé par un étudiant</b><div class="small muted">Vérifié par le délégué</div></div><button class="btn btn-label btn-sm dlc"><i class='bx bx-download'></i></button></div>`:"")+
+   `<button class="btn btn-ghost btn-sm" onclick="openContrib('Corrigé',${e.id})"><i class='bx bx-plus'></i>Proposer un autre corrigé</button>`;
+  return `<div class="detail"><a href="#" class="back" onclick="go('annuaire');return false"><i class='bx bx-chevron-left'></i>Retour à l'annuaire</a>
+  <div class="page-title"><h4>${e.code} — ${esc(e.matiere)} <span class="crumb">· ${e.type==="CC"?"Contrôle continu":"Session normale"} ${e.annee}</span></h4>
+    <div class="top-actions" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost report"><i class='bx bx-flag'></i>Signaler</button><button class="btn btn-primary dl"><i class='bx bx-download'></i>Télécharger le sujet</button></div></div>
+  <div class="detail-tags">${typeBadge(e.type)}<span class="badge b-secondary">${e.annee}</span><span class="badge b-secondary">${e.niv} · ${e.sem}</span>${corrBadge(e.corrige)}</div>
+  <div class="m-actions"><button class="btn btn-ghost btn-icon report" title="Signaler" style="border:1px solid var(--border)"><i class='bx bx-flag'></i></button>
+    ${e.corrige!=="aucun"?`<button class="btn btn-outline dlc"><i class='bx bx-check-double'></i>Corrigé</button>`:""}
+    <button class="btn btn-primary dl"><i class='bx bx-download'></i>Télécharger le sujet</button></div>
+  <div class="grid g-main">
+    <div class="card"><div class="card-b sheet-wrap"><div class="paper watermark">
+        <div class="ph"><span>Université · Faculté des sciences<br>Département d'${e.dept.toLowerCase()}</span><span style="text-align:right">Année ${e.annee}<br>${e.niv} · ${e.sem}</span></div>
+        <h3>${e.type==="CC"?"Contrôle continu":"Session normale"} — ${esc(e.matiere)}</h3>
+        <div class="sub">${e.code} · Durée : ${e.type==="CC"?"1 h 30":"3 h"} · Documents non autorisés · Enseignant : ${e.ens}</div>
+        ${qs.map((q,i)=>`<p class="ex">Exercice ${i+1} (${pts[i]} points)</p><p>${q}</p>`).join("")}
+        <p class="muted small" style="text-align:center;margin-top:30px;font-family:'Public Sans'">— Page 1 / ${e.pages} —</p>
+      </div></div></div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><div class="card-h"><h5>Corrigés</h5>${corrBadge(e.corrige)}</div><div class="card-b">${corrs}</div></div>
+      <div class="card"><div class="card-h"><h5>Informations</h5>${typeBadge(e.type)}</div><div class="card-b"><dl class="kv" style="margin:0">
+        <dt><i class='bx bx-book'></i>Matière</dt><dd>${esc(e.matiere)}</dd>
+        <dt><i class='bx bx-buildings'></i>Département</dt><dd>${e.dept}</dd>
+        <dt><i class='bx bx-layer'></i>Niveau</dt><dd>${e.niv} · ${e.sem}</dd>
+        <dt><i class='bx bx-calendar'></i>Année</dt><dd>${e.annee}</dd>
+        <dt><i class='bx bx-user'></i>Enseignant</dt><dd>${e.ens} · <a href="#" class="small" onclick="S.f=emptyF();S.f.ens='${e.ens}';go('annuaire');return false">ses épreuves</a></dd>
+        <dt><i class='bx bx-upload'></i>Publié par</dt><dd>${e.par} · ${e.ajout}</dd></dl></div></div>
+      <div class="card cq"><div class="card-h"><h5>Même matière, autres années</h5></div><div style="padding-top:10px">${similar.map(examRow).join("")||'<p class="card-b muted">Aucun autre sujet.</p>'}</div></div>
+    </div></div>
+  <button class="fab fab-blue fab-up" onclick="openContrib('Corrigé',${e.id})" title="Proposer un corrigé" aria-label="Proposer un corrigé"><i class='bx bx-plus'></i></button></div>`;
+}
+function bindEpreuve(){
+  document.querySelectorAll(".dl").forEach(b=>b.onclick=()=>toast("Téléchargement lancé (maquette)"));
+  document.querySelectorAll(".dlc").forEach(b=>b.onclick=()=>toast("Téléchargement du corrigé lancé (maquette)"));
+  document.querySelectorAll(".report").forEach(b=>b.onclick=()=>modal("Signaler un problème",
+    `<div class="field"><label class="lbl">Motif</label><select class="select"><option>Mauvais classement (matière, année, type)</option><option>Document illisible ou incomplet</option><option>Erreur dans le corrigé</option><option>Doublon</option><option>Publication non autorisée</option></select></div>
+     <div class="field"><label class="lbl">Précisions (facultatif)</label><textarea class="input" rows="3" placeholder="Ex. c'est le sujet de 2023, pas de 2024"></textarea></div>`,
+    "Envoyer le signalement",()=>toast("Merci ! Le signalement a été transmis.")));
+  bindRows();
+}
+
+/* ---------- Proposer un document (visiteur, sans compte) ---------- */
+function openContrib(kind="Épreuve",examId){
+  const e=examId?EXAMS.find(x=>x.id==examId):null, corr=kind==="Corrigé";
+  modal(corr?"Proposer un corrigé":"Proposer une épreuve",
+   `${e?`<div class="corr" style="background:#fafafc;margin-bottom:18px"><div class="avatar av-p" style="border-radius:.375rem"><i class='bx bxs-file-pdf' style="font-size:20px"></i></div><div class="info"><b style="color:var(--heading)">Corrigé de : ${e.code} · ${e.type} ${e.annee}</b><div class="small muted">${esc(e.matiere)}</div></div></div>`:""}
+    <div class="sec"><i class='bx bx-user'></i>Vous</div>
+    ${corr?`<div class="grid g-2" style="gap:0 12px">
+      <div class="field"><label class="lbl">Nom complet *</label><input class="input req" placeholder="Ex. Awa Mballa"></div>
+      <div class="field"><label class="lbl">Matricule *</label><input class="input req" id="cMat" placeholder="Ex. 21S4512"></div>
+    </div>`:`<div class="grid g-2" style="gap:0 12px">
+      <div class="field"><label class="lbl">Matricule *</label><input class="input req" id="cMat" placeholder="Ex. 21S4512"></div>
+      <div class="field"><label class="lbl">Département *</label><select class="select req" id="cDept">${opts(DEPTS,"","Choisir…")}</select></div>
+      <div class="field"><label class="lbl">Niveau *</label><select class="select req">${opts(["L1","L2","L3","M1","M2"],"","Choisir…")}</select></div>
+      <div class="field"><label class="lbl">Filière *</label><select class="select req" id="cFil"><option value="">Choisir le département</option></select></div>
+    </div>`}
+    ${e?"":`<div class="sec"><i class='bx bx-file'></i>L'épreuve</div>
+    <div class="grid g-2" style="gap:0 12px">
+      <div class="field"><label class="lbl">Matière *</label><select class="select req">${`<option value="">Choisir…</option>`+MATIERES.map(m=>`<option>${m.code} — ${m.nom}</option>`).join("")}</select></div>
+      <div class="field"><label class="lbl">Année académique *</label><select class="select req">${opts(ANNEES,"","Choisir…")}</select></div>
+      <div class="field"><label class="lbl">Type *</label><select class="select req">${opts(["CC","SN"],"","Choisir…")}</select></div>
+      <div class="field"><label class="lbl">Enseignant</label><select class="select">${opts(ENSEIGNANTS,"","Je ne sais pas")}</select></div>
+    </div>`}
+    <div class="drop" id="cDrop" style="padding:18px 12px;margin-bottom:14px"><i class='bx bx-cloud-upload' style="font-size:32px"></i><div class="small" id="cDropT">${corr?"Votre corrigé":"Le sujet"} : PDF ou photos · 10 Mo max</div></div>
+    <label class="check small" style="margin-bottom:12px"><input type="checkbox"> Rester anonyme sur la plateforme</label>
+    <div class="form-err" id="cErr"></div>
+    <p class="small muted" style="margin:0 0 6px"><i class='bx bx-check-shield'></i> Vérifié par un délégué ou un administrateur avant publication. 10 envois maximum par jour et par matricule.</p>`,
+   "Envoyer",()=>{
+     const bad=[...document.querySelectorAll("#mbg .req")].filter(x=>!x.value);
+     const mat=$("#cMat").value.trim(), matOk=/^\d{2}[A-Za-z]\d{3,5}$/.test(mat), file=$("#cDrop").classList.contains("ok");
+     document.querySelectorAll("#mbg .req").forEach(x=>x.classList.toggle("inv",bad.includes(x)));
+     $("#cMat").classList.toggle("inv",!matOk); $("#cDrop").classList.toggle("inv",!file);
+     const msg=bad.length?"Merci de remplir les champs obligatoires (*).":!matOk?"Matricule invalide. Format attendu : 21S4512.":!file?"Ajoutez le fichier.":"";
+     if(msg){$("#cErr").textContent=msg;$("#cErr").style.display="block";return false;}
+     toast(corr?"Merci ! Votre corrigé sera vérifié avant publication.":"Merci ! Votre épreuve sera vérifiée avant publication.");
+   });
+  document.querySelector("#mbg .modal").classList.add("wide");
+  $("#cDept")&&($("#cDept").onchange=ev=>{$("#cFil").innerHTML=`<option value="">Choisir…</option>`+(FILIERES[ev.target.value]||[]).map(f=>`<option>${f}</option>`).join("");});
+  $("#cDrop").onclick=()=>{$("#cDrop").classList.add("ok");$("#cDrop").classList.remove("inv");$("#cDropT").innerHTML=`<b>✓ ${corr?"corrige_exercices.pdf":"photo_sujet.jpg"}</b> ajouté · cliquer pour remplacer`;};
+}
+
+/* ---------- Délégué : tableau de bord ---------- */
+function statCard(ic,cls,label,val,trend,up=true){
+  return `<div class="card"><div class="card-b stat"><div class="ic ${cls}"><i class='bx ${ic}'></i></div><div><div class="muted small">${label}</div><div class="v">${val}</div>${trend?`<div class="trend ${up?"up":"down"}"><i class='bx ${up?"bx-up-arrow-alt":"bx-down-arrow-alt"}'></i>${trend}</div>`:""}</div></div></div>`;
+}
+function vTableau(){
+  const l2=MATIERES.filter(m=>m.niv==="L2");
+  const cov=l2.map(m=>{const ys=ANNEES.slice(1).reverse().map(a=>{const n=EXAMS.filter(e=>e.code===m.code&&e.annee===a).length;return {a,n};});
+     const pct=Math.round(ys.reduce((s,y)=>s+y.n,0)/(ys.length*2)*100);return {m,ys,pct};});
+  return title("Tableau de bord","Ma classe",`<button class="btn btn-primary" onclick="go('deposer')"><i class='bx bx-cloud-upload'></i>Déposer des documents</button>`)+
+  `<div class="card" style="margin-bottom:24px"><div class="card-b welcome"><div><h5>Bonjour Junior 👋</h5><p style="margin:0 0 14px">Vous gérez l'espace <b>L2 Informatique</b>. ${CONTRIBS.length} contributions d'étudiants attendent votre vérification.</p>
+   <button class="btn btn-label btn-sm" onclick="go('validation')">Vérifier maintenant</button></div><i class='bx bxs-id-card art hide-sm'></i></div></div>
+  <div class="grid g-4" style="margin-bottom:24px">
+    ${statCard("bx-file","b-primary","Épreuves publiées","34","+6 ce mois")}
+    ${statCard("bx-check-double","b-success","Corrigés publiés","19","+3 ce mois")}
+    ${statCard("bx-time-five","b-warning","À vérifier",CONTRIBS.length,"")}
+    ${statCard("bx-download","b-info","Téléchargements","1 248","+18 %")}
+  </div>
+  <div class="grid g-main">
+    <div class="card"><div class="card-h"><h5>Couverture des épreuves par matière</h5><div class="legend"><span><span class="dot" style="background:var(--success)"></span>CC et SN</span><span><span class="dot" style="background:var(--warning)"></span>Un seul</span><span><span class="dot" style="background:var(--danger)"></span>Manquant</span></div></div>
+      <div class="card-b"><p class="small muted" style="margin:0 0 10px">Les cases rouges indiquent les sujets à rechercher en priorité (3 dernières années).</p>
+      ${cov.map(c=>`<div class="cov"><div><b style="color:var(--heading);font-size:14px">${c.m.code}</b><div class="small muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${c.m.nom}</div></div>
+        <div class="years">${c.ys.map(y=>`<div class="yr ${y.n===2?"ok":y.n===1?"half":"no"}" title="${y.a}">${y.a.slice(2,4)}-${y.a.slice(7)}</div>`).join("")}</div>
+        <span class="badge ${c.pct>=80?"b-success":c.pct>=50?"b-warning":"b-danger"}">${c.pct} %</span></div>`).join("")}</div></div>
+    <div class="card"><div class="card-h"><h5>Activité récente</h5></div><div class="card-b"><ul class="timeline">
+      <li style="--c:var(--success)"><b>INF241 · CC 2025-2026 publié</b><div class="small muted">Par vous · il y a 2 h</div></li>
+      <li style="--c:var(--info)"><b>Corrigé validé : MAT201 SN 2023</b><div class="small muted">Proposé par Paul A. · hier</div></li>
+      <li style="--c:var(--danger)"><b>Signalement : INF231 SN 2023</b><div class="small muted">« Mauvaise matière » · hier</div></li>
+      <li style="--c:var(--primary)"><b>12 documents importés</b><div class="small muted">Import en lot · il y a 3 j</div></li></ul></div></div>
+  </div>`;
+}
+
+/* ---------- Dépôt (délégué / admin) ---------- */
+const SAMPLE_FILES=[
+  {n:"CC_algo_2024.pdf",mat:"INF211",type:"CC",annee:"2024-2025",kind:"Épreuve"},
+  {n:"SN_BD_2023_corrige.pdf",mat:"INF221",type:"SN",annee:"2023-2024",kind:"Corrigé"},
+  {n:"IMG_20250612_0931.jpg",mat:"INF241",type:"SN",annee:"2024-2025",kind:"Épreuve"},
+];
+function vDeposer(){
+  const admin=S.role==="admin";
+  const rows=S.files.map((f,i)=>`<div class="file-row">
+     <div class="file-name"><div class="avatar ${f.n.endsWith(".jpg")?"av-i":"av-d"}" style="border-radius:.375rem"><i class='bx ${f.n.endsWith(".jpg")?"bx-image":"bxs-file-pdf"}' style="font-size:20px"></i></div><div style="min-width:0"><b>${f.n}</b><span class="ai-hint"><i class='bx bxs-magic-wand'></i>Champs détectés automatiquement, à vérifier</span></div></div>
+     <select class="select">${opts(["Épreuve","Corrigé","Document de cours"],f.kind)}</select>
+     <select class="select">${MATIERES.map(m=>`<option ${m.code===f.mat?"selected":""}>${m.code}</option>`).join("")}</select>
+     <select class="select">${opts(["CC","SN"],f.type)}</select>
+     <select class="select">${opts(ANNEES,f.annee)}</select>
+     <button class="btn btn-ghost btn-icon rm" data-i="${i}" title="Retirer"><i class='bx bx-trash' style="color:var(--danger)"></i></button></div>`).join("");
+  const dup = S.files.length?`<div class="demo-note" style="background:var(--warning-l);color:#b07800;margin-top:14px"><i class='bx bx-error'></i><span><b>Doublon possible :</b> « SN_BD_2023_corrige.pdf » ressemble à un corrigé déjà publié (INF221 · SN 2023-2024). Il sera ajouté comme second corrigé si vous confirmez.</span></div>`:"";
+  return title(admin?"Import en lot":"Déposer des documents",admin?"Contenus":"Ma classe")+
+  `<div class="grid g-main"><div class="card"><div class="card-h"><h5>1. Fichiers</h5>${admin?`<select class="select" style="width:auto"><option>Département : Informatique</option><option>Mathématiques</option></select>`:`<span class="badge b-success">L2 Informatique</span>`}</div><div class="card-b">
+    <div class="drop" id="drop"><i class='bx bx-cloud-upload'></i><h5 style="margin:8px 0 4px">Déposez plusieurs fichiers à la fois</h5><p class="muted small" style="margin:0">PDF, Word, photos · ou <a href="#">parcourir</a>. Cliquez ici pour simuler un dépôt.</p></div>
+    ${S.files.length?`<h5 style="margin:22px 0 4px;font-size:15px">2. Vérifier le classement <span class="muted small" style="font-weight:400">(${S.files.length} fichiers)</span></h5>
+      <div class="file-row hide-sm" style="border:0;padding-bottom:0;font-size:12px;text-transform:uppercase;color:var(--heading);font-weight:600"><span>Fichier</span><span>Nature</span><span>Matière</span><span>Type</span><span>Année</span><span></span></div>${rows}${dup}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap;gap:10px">
+        <label class="check small"><input type="checkbox" checked> Corrigé fourni par l'enseignant (officiel)</label>
+        <button class="btn btn-primary" id="publish"><i class='bx bx-check'></i>Publier ${S.files.length} documents</button></div>`:""}
+  </div></div>
+  <div class="grid" style="align-content:start">
+    <div class="card"><div class="card-h"><h5>Bonnes pratiques</h5></div><div class="card-b small">
+      <p style="margin-top:0"><i class='bx bx-check' style="color:#5bb42b"></i> Un fichier par épreuve ; le corrigé dans un fichier séparé.</p>
+      <p><i class='bx bx-check' style="color:#5bb42b"></i> Photos : à plat, bien éclairées, toutes les pages.</p>
+      <p style="margin-bottom:0"><i class='bx bx-check' style="color:#5bb42b"></i> Ne publiez que les sujets autorisés par le département.</p></div></div>
+    <div class="card"><div class="card-h"><h5>Vos dépôts publiés directement</h5></div><div class="card-b small muted">En tant que ${admin?"administrateur":"délégué"}, vos documents sont publiés sans validation. Ils restent modifiables et peuvent être signalés par les étudiants.</div></div>
+  </div></div>`;
+}
+bind.deposer=()=>{
+  $("#drop").onclick=()=>{S.files=SAMPLE_FILES.map(f=>({...f}));render();};
+  document.querySelectorAll(".rm").forEach(b=>b.onclick=()=>{S.files.splice(+b.dataset.i,1);render();});
+  $("#publish")&&($("#publish").onclick=()=>{const n=S.files.length;S.files=[];toast(`${n} documents publiés dans l'annuaire`);go(S.role==="admin"?"admin":"depots");});
+};
+
+/* ---------- Mes dépôts ---------- */
+function vDepots(){
+  const list=EXAMS.filter(e=>e.niv==="L2").slice(0,9);
+  return title("Mes dépôts","Ma classe",`<button class="btn btn-primary" onclick="go('deposer')"><i class='bx bx-plus'></i>Nouveau dépôt</button>`)+
+  `<div class="card"><div class="card-h" style="padding-bottom:14px"><h5>Documents publiés</h5><div class="pill-tabs"><span class="chip on">Tous</span><span class="chip">Épreuves</span><span class="chip">Corrigés</span><span class="chip">Signalés</span></div></div>
+   <div class="table-wrap"><table><thead><tr><th>Document</th><th>Type</th><th>Année</th><th>Corrigé</th><th>Vues</th><th>Statut</th><th></th></tr></thead><tbody>
+   ${list.map((e,i)=>`<tr><td><div class="cell-u"><div class="avatar ${e.type==="CC"?"av-p":"av-w"}" style="border-radius:.375rem"><i class='bx bxs-file-pdf'></i></div><div><b>${e.code}</b><span class="small muted">${esc(e.matiere)}</span></div></div></td>
+     <td>${typeBadge(e.type)}</td><td>${e.annee}</td><td>${corrBadge(e.corrige)}</td><td>${e.vues}</td>
+     <td>${i===2?`<span class="badge b-danger">Signalé</span>`:`<span class="badge b-success">Publié</span>`}</td>
+     <td><div class="actions"><button class="btn btn-ghost btn-icon" title="Modifier"><i class='bx bx-edit-alt'></i></button><button class="btn btn-ghost btn-icon" title="Retirer"><i class='bx bx-trash'></i></button></div></td></tr>`).join("")}
+   </tbody></table></div></div>`;
+}
+
+/* ---------- Validation des contributions ---------- */
+function vValidation(){
+  const adm=S.role==="admin";
+  return title(adm?"Propositions à valider":"Propositions reçues",adm?"Pilotage":"Ma classe")+
+  `<div class="card"><div class="card-h" style="padding-bottom:14px"><h5>${CONTRIBS.length} en attente</h5><span class="small muted">${adm?"Toutes les classes. Un délégué ou un administrateur peut valider.":"Vérifiez le classement et la lisibilité, puis publiez."}</span></div>
+  ${CONTRIBS.length?`<div class="table-wrap"><table><thead><tr><th>Étudiant</th><th>Classe</th><th>Nature</th><th>Document</th><th>Fichier</th><th>Reçu</th><th>Décision</th></tr></thead><tbody>
+  ${CONTRIBS.map(c=>`<tr><td><div class="cell-u"><div class="avatar ${c.av}">${c.ini}</div><div><b>${c.etu}</b><span class="small muted">${c.mat}</span></div></div></td><td class="small">${c.classe}</td>
+    <td><span class="badge ${c.type==="Corrigé"?"b-info":"b-primary"}">${c.type}</span></td><td>${c.doc}</td>
+    <td><a href="#"><i class='bx bx-paperclip'></i> ${c.fichier}</a></td><td class="muted">${c.date}</td>
+    <td><div class="actions"><button class="btn btn-label-success btn-sm ok" data-id="${c.id}"><i class='bx bx-check'></i>Publier</button><button class="btn btn-label-danger btn-sm ko" data-id="${c.id}"><i class='bx bx-x'></i>Refuser</button></div></td></tr>`).join("")}
+  </tbody></table></div>`:`<div class="empty"><i class='bx bx-party'></i><h5 style="margin:8px 0 4px">Tout est à jour</h5><p class="muted">Aucune contribution en attente.</p></div>`}</div>`;
+}
+bind.validation=()=>{
+  const rm=(id,msg)=>{CONTRIBS.splice(CONTRIBS.findIndex(c=>c.id==id),1);toast(msg);render();};
+  document.querySelectorAll(".ok").forEach(b=>b.onclick=()=>rm(b.dataset.id,"Contribution publiée"));
+  document.querySelectorAll(".ko").forEach(b=>b.onclick=()=>modal("Refuser la contribution",`<div class="field"><label class="lbl">Motif (envoyé à l'étudiant)</label><select class="select"><option>Illisible</option><option>Doublon</option><option>Mauvais classement</option><option>Corrigé erroné</option></select></div>`,"Refuser",()=>rm(b.dataset.id,"Contribution refusée")));
+};
+
+/* ---------- Admin : tableau de bord ---------- */
+function vAdmin(){
+  const data=[["Info",186,74],["Maths",122,51],["Physique",94,30],["Bio",71,22],["Éco",133,48],["Droit",58,12]];
+  const max=200;
+  return title("Tableau de bord","Pilotage",`<button class="btn btn-outline" onclick="go('delegues')"><i class='bx bx-user-plus'></i>Inviter un délégué</button><button class="btn btn-primary" onclick="go('deposer')"><i class='bx bx-cloud-upload'></i>Import en lot</button>`)+
+  `<div class="grid g-4" style="margin-bottom:24px">
+    ${statCard("bx-user","b-primary","Étudiants inscrits","2 431","+312 ce mois")}
+    ${statCard("bx-id-card","b-success","Délégués actifs","38 / 42","")}
+    ${statCard("bx-file","b-info","Épreuves publiées","664","+87 ce mois")}
+    ${statCard("bx-flag","b-danger","Signalements ouverts",SIGNALS.length,"2 urgents",false)}
+  </div>
+  <div class="grid g-main">
+    <div class="card"><div class="card-h"><h5>Épreuves et corrigés par département</h5><div class="legend"><span><span class="dot" style="background:var(--primary)"></span>Épreuves</span><span><span class="dot" style="background:var(--info)"></span>Corrigés</span></div></div>
+      <div class="card-b"><div class="bars">${data.map(d=>`<div class="bar"><div style="display:flex;gap:4px;align-items:flex-end;width:100%;justify-content:center;height:100%;background:none;max-width:none"><div style="height:${d[1]/max*100}%;width:45%;max-width:22px;background:var(--primary);border-radius:5px 5px 2px 2px"></div><div style="height:${d[2]/max*100}%;width:45%;max-width:22px;background:var(--info);border-radius:5px 5px 2px 2px"></div></div><span class="muted">${d[0]}</span></div>`).join("")}</div></div></div>
+    <div class="card"><div class="card-h"><h5>Signalements récents</h5><a href="#" onclick="go('signalements');return false" class="small">Tout voir</a></div><div class="card-b">
+      ${SIGNALS.slice(0,3).map(s=>`<div style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px"><span class="badge ${s.niv}" style="margin-top:2px"><i class='bx bx-flag'></i></span><div><b style="color:var(--heading);font-size:14px">${s.doc}</b><div class="small muted">${s.motif} · ${s.date}</div></div></div>`).join("")}
+    </div></div>
+  </div>`;
+}
+
+/* ---------- Signalements ---------- */
+function vSignalements(){
+  return title("Signalements","Pilotage")+`<div class="card"><div class="card-h" style="padding-bottom:14px"><h5>${SIGNALS.length} ouverts</h5><div class="pill-tabs"><span class="chip on">Ouverts</span><span class="chip">Traités</span></div></div>
+  ${SIGNALS.length?`<div class="table-wrap"><table><thead><tr><th>Document</th><th>Motif</th><th>Signalé par</th><th>Date</th><th>Action</th></tr></thead><tbody>
+  ${SIGNALS.map(s=>`<tr><td><b style="color:var(--heading)">${s.doc}</b></td><td><span class="badge ${s.niv}">${s.motif}</span></td><td>${s.par}</td><td class="muted">${s.date}</td>
+   <td><div class="actions"><button class="btn btn-label btn-sm sv" data-id="${s.id}"><i class='bx bx-show'></i>Voir</button><button class="btn btn-label-success btn-sm sk" data-id="${s.id}">Ignorer</button><button class="btn btn-label-danger btn-sm sr" data-id="${s.id}">Retirer</button></div></td></tr>`).join("")}
+  </tbody></table></div>`:`<div class="empty"><i class='bx bx-check-shield'></i><p class="muted">Aucun signalement ouvert.</p></div>`}</div>`;
+}
+bind.signalements=()=>{
+  const rm=(id,m)=>{SIGNALS.splice(SIGNALS.findIndex(s=>s.id==id),1);toast(m);render();};
+  document.querySelectorAll(".sk").forEach(b=>b.onclick=()=>rm(b.dataset.id,"Signalement classé sans suite"));
+  document.querySelectorAll(".sr").forEach(b=>b.onclick=()=>modal("Retirer le document ?","<p style='margin-top:0'>Le document ne sera plus visible dans l'annuaire. Le délégué qui l'a déposé sera prévenu.</p>","Retirer",()=>rm(b.dataset.id,"Document retiré de l'annuaire")));
+  document.querySelectorAll(".sv").forEach(b=>b.onclick=()=>go("epreuve",EXAMS[+b.dataset.id*3].id));
+};
+
+/* ---------- Délégués ---------- */
+function vDelegues(){
+  return title("Délégués","Pilotage",`<button class="btn btn-primary" id="invite"><i class='bx bx-user-plus'></i>Inviter un délégué</button>`)+
+  `<div class="card"><div class="card-h" style="padding-bottom:14px"><h5>${DELEGUES.length} délégués</h5><div class="input-group" style="width:240px;max-width:100%"><i class='bx bx-search'></i><input class="input" placeholder="Rechercher…"></div></div>
+  <div class="table-wrap"><table><thead><tr><th>Délégué</th><th>Classe</th><th>Dépôts</th><th>Dernière activité</th><th>Statut</th><th></th></tr></thead><tbody>
+  ${DELEGUES.map(d=>`<tr><td><div class="cell-u"><div class="avatar ${d.av}">${d.ini}</div><b>${d.nom}</b></div></td><td>${d.classe}</td><td>${d.depots}</td><td class="muted">${d.der}</td>
+   <td><span class="badge ${d.statut==="Actif"?"b-success":"b-warning"}">${d.statut}</span></td>
+   <td><div class="actions"><button class="btn btn-ghost btn-icon" title="Modifier"><i class='bx bx-edit-alt'></i></button><button class="btn btn-ghost btn-icon" title="Désactiver"><i class='bx bx-block'></i></button></div></td></tr>`).join("")}
+  </tbody></table></div></div>`;
+}
+bind.delegues=()=>{$("#invite").onclick=()=>modal("Inviter un délégué",
+  `<div class="field"><label class="lbl">Nom complet</label><input class="input" placeholder="Ex. Fatou Bello"></div>
+   <div class="field"><label class="lbl">E-mail ou téléphone</label><input class="input" placeholder="Un lien d'activation lui sera envoyé"></div>
+   <div class="grid g-2" style="gap:12px"><div class="field"><label class="lbl">Département</label><select class="select">${opts(DEPTS,"Informatique")}</select></div>
+   <div class="field"><label class="lbl">Niveau</label><select class="select">${opts(["L1","L2","L3","M1","M2"],"L1")}</select></div></div>`,
+  "Envoyer l'invitation",()=>toast("Invitation envoyée"));};
+
+/* ---------- Référentiel ---------- */
+function vReferentiel(){
+  const counts={Informatique:[8,186],Mathématiques:[7,122],Physique:[6,94],Biologie:[6,71],Économie:[9,133],Droit:[10,58]};
+  return title("Départements et matières","Pilotage",`<button class="btn btn-primary" id="addDept"><i class='bx bx-plus'></i>Ajouter un département</button>`)+
+  `<div class="grid g-3" style="margin-bottom:24px">${DEPTS.map((d,i)=>`<div class="card"><div class="card-b"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="stat"><div class="ic ${["b-primary","b-success","b-info","b-warning","b-danger","b-secondary"][i]}"><i class='bx bx-buildings'></i></div><div><h5 style="font-size:16px">${d}</h5><div class="small muted">${counts[d][0]} matières · ${counts[d][1]} épreuves</div></div></div><button class="btn btn-ghost btn-icon"><i class='bx bx-dots-vertical-rounded'></i></button></div>
+   <div class="progress" style="margin-top:16px"><div style="width:${Math.min(100,counts[d][1]/2)}%;background:var(--primary)"></div></div><div class="small muted" style="margin-top:6px">Couverture des 3 dernières années : ${Math.min(100,Math.round(counts[d][1]/2))} %</div></div></div>`).join("")}</div>
+  <div class="card"><div class="card-h" style="padding-bottom:14px"><h5>Matières — Informatique</h5><button class="btn btn-label btn-sm"><i class='bx bx-import'></i>Importer une liste (CSV)</button></div>
+   <div class="table-wrap"><table><thead><tr><th>Code</th><th>Intitulé</th><th>Niveau</th><th>Semestre</th><th>Enseignant</th><th>Épreuves</th></tr></thead><tbody>
+   ${MATIERES.map(m=>`<tr><td><b style="color:var(--heading)">${m.code}</b></td><td>${m.nom}</td><td>${m.niv}</td><td>${m.sem}</td><td class="muted">${m.ens}</td><td>${EXAMS.filter(e=>e.code===m.code).length}</td></tr>`).join("")}
+   </tbody></table></div></div>`;
+}
+bind.referentiel=()=>{$("#addDept").onclick=()=>modal("Ajouter un département",`<div class="field"><label class="lbl">Nom</label><input class="input" placeholder="Ex. Chimie"></div>`,"Ajouter",()=>toast("Département ajouté"));};
+
+/* ---------- Annonces et publicités (admin de faculté et super admin) ---------- */
+function vAnnonces(){
+  const tab=S.pubTab||"annonces";
+  const etat=a=>a.on?`<span class="badge b-success">En ligne</span>`:`<span class="badge b-warning">Programmée</span>`;
+  const annonces=`<div class="table-wrap"><table><thead><tr><th>Annonce</th><th>Période</th><th>État</th><th></th></tr></thead><tbody>
+    ${ANNONCES.map((a,i)=>`<tr><td><div style="display:flex;gap:12px;align-items:center"><span style="width:40px;height:40px;border-radius:8px;background:${a.g};display:grid;place-items:center;color:#fff;font-size:20px;flex:0 0 auto"><i class='bx ${a.ic}'></i></span><span style="color:var(--heading);font-weight:500">${esc(a.t)}</span></div></td>
+     <td class="muted" style="white-space:nowrap">${a.du} → ${a.au}</td><td>${etat(a)}</td>
+     <td><div class="actions"><button class="btn btn-ghost btn-icon"><i class='bx bx-edit-alt'></i></button><button class="btn btn-ghost btn-icon an-del" data-i="${i}"><i class='bx bx-trash'></i></button></div></td></tr>`).join("")}
+    </tbody></table></div>`;
+  const slot=(k,lib,mob)=>{const a=ADS[k];return `<div class="card"><div class="card-h"><div><h5>${lib}</h5><div class="small muted">${mob}</div></div><span class="badge b-success">En ligne</span></div>
+    <div class="card-b"><div style="max-width:220px;margin:0 auto 16px">${adHtml(k)}</div>
+    <dl class="kv"><dt>Annonceur</dt><dd>${a.an}</dd><dt>Bouton</dt><dd>${BOUTONS[a.bouton].t} · <span class="muted">${a.bouton==="contacter"?a.tel:a.lien}</span></dd><dt>Période</dt><dd>${a.du} → ${a.au}</dd><dt>Affichages</dt><dd>${a.vues.toLocaleString("fr-FR")}</dd><dt>Clics</dt><dd>${a.clics} <span class="muted">(${(a.clics/a.vues*100).toFixed(1)} %)</span></dd></dl>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-label btn-sm ad-edit"><i class='bx bx-edit-alt'></i>Modifier</button><button class="btn btn-ghost btn-sm">Suspendre</button></div></div></div>`;};
+  const pubs=`<div class="card-b"><div class="grid g-2">${slot("gauche","Emplacement 1","PC : à gauche de la recherche · Mobile : en haut")}${slot("droite","Emplacement 2","PC : à droite de la recherche · Mobile : après le 4ᵉ résultat")}</div></div>`;
+  return title("Annonces et publicités","Site public",`<button class="btn btn-primary" id="pubNew"><i class='bx bx-plus'></i>${tab==="annonces"?"Nouvelle annonce":"Nouvelle publicité"}</button>`)+
+  `<p class="muted" style="margin:-8px 0 18px">Gérées par l'administrateur de la faculté et par le super admin. Les annonces défilent sous l'en-tête de l'annuaire ; les publicités sont toujours marquées « Sponsorisé ».</p>
+  <div class="card"><div class="tabs"><div class="tab ${tab==="annonces"?"on":""}" data-t="annonces"><i class='bx bx-broadcast'></i>Annonces (${ANNONCES.length})</div><div class="tab ${tab==="pubs"?"on":""}" data-t="pubs"><i class='bx bx-purchase-tag'></i>Publicités (2)</div></div>
+  ${tab==="annonces"?annonces:pubs}</div>`;
+}
+bind.annonces=()=>{
+  document.querySelectorAll(".tabs .tab").forEach(t=>t.onclick=()=>{S.pubTab=t.dataset.t;render();});
+  document.querySelectorAll(".an-del").forEach(b=>b.onclick=()=>{ANNONCES.splice(+b.dataset.i,1);render();toast("Annonce supprimée");});
+  const drop=`<div class="drop" style="padding:18px 12px;margin-bottom:14px"><i class='bx bx-image-add' style="font-size:32px"></i><div class="small">Image : JPG ou PNG · format carré conseillé</div></div>`;
+  const dates=`<div class="grid g-2" style="gap:12px"><div class="field"><label class="lbl">Début</label><input class="input" type="date" value="2026-12-29"></div><div class="field"><label class="lbl">Fin</label><input class="input" type="date" value="2027-01-31"></div></div>`;
+  $("#pubNew").onclick=()=>(S.pubTab||"annonces")==="annonces"
+    ? modal("Nouvelle annonce",`${drop}<div class="field"><label class="lbl">Texte (120 caractères max)</label><input class="input" maxlength="120" placeholder="Ex. Les sujets SN du semestre 2 sont en ligne"></div>${dates}`,"Publier",()=>toast("Annonce publiée"))
+    : modal("Nouvelle publicité",`<div class="field"><label class="lbl">Emplacement</label><select class="select"><option>Emplacement 1 — gauche / haut</option><option>Emplacement 2 — droite / dans la liste</option></select></div>
+       <div class="field"><label class="lbl">Annonceur</label><input class="input" placeholder="Ex. Intelligentsia Corporation"></div>
+       <div class="drop" style="padding:18px 12px;margin-bottom:14px"><i class='bx bx-image-add' style="font-size:32px"></i><div class="small">Affiche fournie par l'annonceur (avec son logo) · JPG ou PNG · format portrait 4:5 conseillé</div></div>
+       <div class="field"><label class="lbl">Bouton affiché</label><select class="select" id="adBtn"><option value="contacter">Contacter (WhatsApp, appel)</option><option value="souscrire">Souscrire (lien d'inscription)</option></select></div>
+       <div class="field" id="adTel"><label class="lbl">Téléphone / WhatsApp</label><input class="input" placeholder="Ex. 693 239 920"></div>
+       <div class="field"><label class="lbl">Lien (site ou page d'inscription)</label><input class="input" placeholder="https://"></div>${dates}`,"Enregistrer",()=>toast("Publicité enregistrée"));
+  document.querySelectorAll(".ad-edit").forEach(b=>b.onclick=$("#pubNew").onclick);
+};
+
+/* Démarrage : le site public */
+(function(){const [r,id]=location.hash.slice(1).split("/");r==="epreuve"&&id?go("epreuve",id):go("annuaire");})();
+</script>
+</body>
+</html>
