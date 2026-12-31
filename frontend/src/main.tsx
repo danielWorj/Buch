@@ -18,6 +18,8 @@ import { AuthProvider } from "./auth";
 import { theme } from "./theme";
 
 registerSW({ immediate: true });
+// Ancien cache de l'API publique (servi avant mise à jour réseau) : remplacé par « api-public-v2 »
+if (typeof caches !== "undefined") void caches.delete("api-public");
 
 const queryClient = new QueryClient({
   defaultOptions: {

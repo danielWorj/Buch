@@ -12,10 +12,11 @@ from pathlib import Path
 from fastapi import HTTPException, UploadFile
 from PIL import Image, ImageOps
 from pypdf import PdfReader
+from sqlalchemy import exists, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.models import Fichier
+from app.models import Annonce, Corrige, Epreuve, Fichier, Publicite
 
 PDF, JPEG, PNG, WEBP = "application/pdf", "image/jpeg", "image/png", "image/webp"
 
@@ -102,6 +103,36 @@ async def enregistrer(db: AsyncSession, fichiers: list[UploadFile]) -> Fichier:
 
 def chemin(fichier: Fichier) -> Path:
     return Path(settings.upload_dir) / fichier.cle
+
+
+async def supprimer_si_orphelin(db: AsyncSession, fichier_id) -> Path | None:
+    """Supprime la ligne d'un fichier qu'aucun contenu n'utilise plus (avant le commit).
+
+    Renvoie son chemin sur le disque, à effacer avec `effacer` une fois le commit réussi."""
+    await db.flush()
+    utilise = await db.scalar(
+        select(
+            or_(
+                exists().where(Epreuve.fichier_id == fichier_id),
+                exists().where(Corrige.fichier_id == fichier_id),
+                exists().where(Annonce.image_id == fichier_id),
+                exists().where(Publicite.flyer_id == fichier_id),
+            )
+        )
+    )
+    f = await db.get(Fichier, fichier_id)
+    if utilise or not f:
+        return None
+    p = chemin(f)
+    await db.delete(f)
+    await db.flush()
+    return p
+
+
+def effacer(chemins: list[Path | None]) -> None:
+    for p in chemins:
+        if p:
+            p.unlink(missing_ok=True)
 
 
 async def enregistrer_image(

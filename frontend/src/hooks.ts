@@ -51,7 +51,9 @@ export const useVitrine = (faculteId: number | null) =>
     queryKey: ["public", "vitrine", faculteId],
     queryFn: () => api<Vitrine>("/api/public/vitrine", { params: { faculte_id: faculteId } }),
     enabled: !!faculteId,
-    staleTime: 5 * 60_000,
+    // Affichée tout de suite depuis le cache, puis rafraîchie à chaque visite
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
 export type FiltresPublic = Record<string, string | number | boolean | undefined>;

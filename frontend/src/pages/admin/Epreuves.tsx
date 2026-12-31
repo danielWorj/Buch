@@ -38,13 +38,14 @@ import { CorrigeBadge, dateCourte, Etiquette, PageTitle, StatutBadge, TypeBadge,
 import { useAction, useAdmin, useDebounce, useTitre } from "../../hooks";
 import { C } from "../../theme";
 import type { Corrige, Epreuve, EpreuveDetail, Page } from "../../types";
-import { AjoutCorrige, Confirmer, EditionEpreuve, SelectMatiere } from "./common";
+import { AjoutCorrige, Confirmer, EditionEpreuve, RemplacerCorrige, SelectMatiere } from "./common";
 
 function Corriges({ id }: { id: number }) {
   const toast = useToast();
   const d = useAdmin<EpreuveDetail>(`/api/admin/epreuves/${id}`).data;
   const patch = useAction((v: { id: number; json: object }) => api(`/api/admin/corriges/${v.id}`, { method: "PATCH", json: v.json }));
   const suppr = useAction((cid: number) => api(`/api/admin/corriges/${cid}`, { method: "DELETE" }));
+  const [remplacer, setRemplacer] = useState<Corrige | null>(null);
   if (!d) return null;
   if (!d.corriges.length) return <Typography variant="body2" color="text.secondary" sx={{ px: 2, py: 1 }}>Aucun corrigé.</Typography>;
   return (
@@ -59,6 +60,9 @@ function Corriges({ id }: { id: number }) {
           <IconButton size="small" component="a" href={fichierPriveUrl(c.fichier.id)} target="_blank" aria-label="Voir">
             <OpenInNewRounded fontSize="small" />
           </IconButton>
+          <Button size="small" onClick={() => setRemplacer(c)}>
+            Remplacer
+          </Button>
           <Button size="small" onClick={() => patch.mutateAsync({ id: c.id, json: { officiel: !c.officiel } }).then(() => toast("Corrigé mis à jour"))}>
             {c.officiel ? "Marquer étudiant" : "Marquer officiel"}
           </Button>
@@ -76,6 +80,7 @@ function Corriges({ id }: { id: number }) {
           </IconButton>
         </Stack>
       ))}
+      {remplacer && <RemplacerCorrige key={remplacer.id} c={remplacer} onClose={() => setRemplacer(null)} />}
     </Box>
   );
 }
@@ -183,7 +188,7 @@ export default function Epreuves() {
               <ListItemIcon><OpenInNewRounded fontSize="small" /></ListItemIcon>Voir le sujet
             </MenuItem>,
             <MenuItem key="e" onClick={() => { setEdition(menu.e); setMenu(null); }}>
-              <ListItemIcon><EditOutlined fontSize="small" /></ListItemIcon>Modifier le classement
+              <ListItemIcon><EditOutlined fontSize="small" /></ListItemIcon>Modifier (classement, document)
             </MenuItem>,
             <MenuItem key="c" onClick={() => { setCorrige(menu.e); setMenu(null); }}>
               <ListItemIcon><DoneAllRounded fontSize="small" /></ListItemIcon>Ajouter un corrigé

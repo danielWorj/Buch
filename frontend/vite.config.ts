@@ -31,13 +31,29 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
         runtimeCaching: [
           {
-            // Annuaire, référentiel : version en cache tout de suite, mise à jour en arrière-plan
+            // Annuaire, référentiel, vitrine : toujours la version à jour du réseau ;
+            // la copie en cache ne sert que hors ligne ou si le réseau tarde (4 s).
+            // (L'affichage immédiat est assuré par le cache de React Query.)
             urlPattern: ({ url, request }) =>
-              request.method === "GET" && url.pathname.startsWith("/api/public/") && !url.pathname.startsWith("/api/public/fichiers/"),
-            handler: "StaleWhileRevalidate",
+              request.method === "GET" &&
+              url.pathname.startsWith("/api/public/") &&
+              !url.pathname.startsWith("/api/public/fichiers/") &&
+              !url.pathname.startsWith("/api/public/medias/"),
+            handler: "NetworkFirst",
             options: {
-              cacheName: "api-public",
+              cacheName: "api-public-v2",
+              networkTimeoutSeconds: 4,
               expiration: { maxEntries: 300, maxAgeSeconds: 7 * JOUR },
+              cacheableResponse: { statuses: [200] },
+            },
+          },
+          {
+            // Images des annonces et flyers : immuables (nouvel identifiant à chaque changement)
+            urlPattern: ({ url }) => url.pathname.startsWith("/api/public/medias/"),
+            handler: "CacheFirst",
+            options: {
+              cacheName: "medias",
+              expiration: { maxEntries: 80, maxAgeSeconds: 7 * JOUR, purgeOnQuotaError: true },
               cacheableResponse: { statuses: [200] },
             },
           },

@@ -562,13 +562,32 @@ async def modifier_epreuve(id_: int, body: EpreuveModif, s: Scope = Depends(scop
     return epreuve_dict(await db.get(Epreuve, e.id, populate_existing=True), admin=True)
 
 
+@router.put("/epreuves/{id_}/fichier")
+async def remplacer_fichier_epreuve(
+    id_: int, fichiers: list[UploadFile] = File(...), s: Scope = Depends(scope), db: AsyncSession = Depends(get_db)
+):
+    """Remplace le sujet (PDF ou photos) d'une épreuve ; l'ancien fichier est supprimé."""
+    e = await epreuve_de(db, s, id_)
+    if s.delegue and e.soumis_par_id != s.user.id:
+        raise HTTPException(403, "Vous ne pouvez modifier que vos propres dépôts.")
+    ancien = e.fichier_id
+    e.fichier_id = (await storage.enregistrer(db, fichiers)).id
+    a_effacer = await storage.supprimer_si_orphelin(db, ancien)
+    await _commit(db)
+    storage.effacer([a_effacer])
+    return epreuve_dict(await db.get(Epreuve, e.id, populate_existing=True), admin=True)
+
+
 @router.delete("/epreuves/{id_}", status_code=204)
 async def supprimer_epreuve(id_: int, s: Scope = Depends(scope), db: AsyncSession = Depends(get_db)):
     e = await epreuve_de(db, s, id_)
     if s.delegue and e.soumis_par_id != s.user.id:
         raise HTTPException(403, "Vous ne pouvez supprimer que vos propres dépôts. Retirez-la plutôt.")
+    fichiers = [e.fichier_id, *(c.fichier_id for c in e.corriges)]
     await db.delete(e)
+    a_effacer = [await storage.supprimer_si_orphelin(db, f) for f in fichiers]
     await _commit(db)
+    storage.effacer(a_effacer)
 
 
 @router.post("/epreuves/{id_}/corriges", status_code=201)
@@ -611,8 +630,27 @@ async def supprimer_corrige(id_: int, s: Scope = Depends(scope), db: AsyncSessio
     c = await corrige_de(db, s, id_)
     if s.delegue and c.soumis_par_id != s.user.id:
         raise HTTPException(403, "Vous ne pouvez supprimer que vos propres dépôts.")
+    fichier = c.fichier_id
     await db.delete(c)
+    a_effacer = await storage.supprimer_si_orphelin(db, fichier)
     await _commit(db)
+    storage.effacer([a_effacer])
+
+
+@router.put("/corriges/{id_}/fichier")
+async def remplacer_fichier_corrige(
+    id_: int, fichiers: list[UploadFile] = File(...), s: Scope = Depends(scope), db: AsyncSession = Depends(get_db)
+):
+    """Remplace le document d'un corrigé ; l'ancien fichier est supprimé."""
+    c = await corrige_de(db, s, id_)
+    if s.delegue and c.soumis_par_id != s.user.id:
+        raise HTTPException(403, "Vous ne pouvez modifier que vos propres dépôts.")
+    ancien = c.fichier_id
+    c.fichier_id = (await storage.enregistrer(db, fichiers)).id
+    a_effacer = await storage.supprimer_si_orphelin(db, ancien)
+    await _commit(db)
+    storage.effacer([a_effacer])
+    return corrige_dict(await db.get(Corrige, c.id, populate_existing=True), admin=True)
 
 
 # ---------------------------------------------------------------- Propositions des étudiants

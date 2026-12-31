@@ -1,4 +1,6 @@
 import CampaignOutlined from "@mui/icons-material/CampaignOutlined";
+import ChevronLeftRounded from "@mui/icons-material/ChevronLeftRounded";
+import ChevronRightRounded from "@mui/icons-material/ChevronRightRounded";
 import CloseRounded from "@mui/icons-material/CloseRounded";
 import EditNoteRounded from "@mui/icons-material/EditNoteRounded";
 import OpenInFullRounded from "@mui/icons-material/OpenInFullRounded";
@@ -64,11 +66,16 @@ export function Carrousel({ pubs, variante, onReserver }: { pubs: PubPublique[];
   const index = n ? i % n : 0;
   const cur = pubs[index];
 
+  // Minuteur relancé à chaque changement de slide : un passage manuel redonne 5 s pleines à la suivante.
   useEffect(() => {
     if (n < 2 || pause || zoom || !visible) return;
-    const t = setInterval(() => setI((x) => x + 1), DUREE_SLIDE);
-    return () => clearInterval(t);
-  }, [n, pause, zoom, visible]);
+    const t = setTimeout(() => setI((x) => x + 1), DUREE_SLIDE);
+    return () => clearTimeout(t);
+  }, [n, pause, zoom, visible, i]);
+
+  const aller = (pas: number) => setI((x) => (((x % n) + pas) % n + n) % n);
+  // Balayage horizontal sur écran tactile
+  const debutToucher = useRef<number | null>(null);
 
   // Une vue n'est comptée que si l'emplacement est réellement à l'écran.
   useEffect(() => {
@@ -132,11 +139,31 @@ export function Carrousel({ pubs, variante, onReserver }: { pubs: PubPublique[];
         onMouseLeave={() => setPause(false)}
         onFocus={() => setPause(true)}
         onBlur={() => setPause(false)}
-        sx={{ overflow: "hidden", boxShadow: SHADOW, textAlign: "left" }}
+        onKeyDown={(e) => {
+          if (n < 2) return;
+          if (e.key === "ArrowLeft") aller(-1);
+          if (e.key === "ArrowRight") aller(1);
+        }}
+        sx={{
+          overflow: "hidden",
+          boxShadow: SHADOW,
+          textAlign: "left",
+          // Flèches visibles au survol (souris) ou en permanence sur écran tactile
+          "&:hover .fleche, &:focus-within .fleche": { opacity: 1 },
+          "@media (hover: none)": { "& .fleche": { opacity: 0.9 } },
+        }}
         aria-roledescription="carrousel"
         aria-label="Publicités"
       >
-        <Box sx={{ position: "relative", aspectRatio: colonne ? "4 / 5" : undefined, height: colonne ? undefined : 190, bgcolor: C.borderLight, cursor: "zoom-in" }} onClick={() => setZoom(cur)}>
+        <Box sx={{ position: "relative", aspectRatio: colonne ? "4 / 5" : undefined, height: colonne ? undefined : 190, bgcolor: C.borderLight, cursor: "zoom-in" }}
+          onClick={() => setZoom(cur)}
+          onTouchStart={(e) => (debutToucher.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            const d = debutToucher.current === null ? 0 : e.changedTouches[0].clientX - debutToucher.current;
+            debutToucher.current = null;
+            if (n > 1 && Math.abs(d) > 40) aller(d < 0 ? 1 : -1);
+          }}
+        >
           {pubs.map((p, k) => (
             <Box
               key={p.id}
@@ -153,6 +180,36 @@ export function Carrousel({ pubs, variante, onReserver }: { pubs: PubPublique[];
               <OpenInFullRounded sx={{ fontSize: 15 }} />
             </Box>
           )}
+          {n > 1 &&
+            ([-1, 1] as const).map((pas) => (
+              <IconButton
+                key={pas}
+                className="fleche"
+                size="small"
+                aria-label={pas < 0 ? "Publicité précédente" : "Publicité suivante"}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  aller(pas);
+                }}
+                sx={{
+                  position: "absolute",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  [pas < 0 ? "left" : "right"]: 6,
+                  width: 30,
+                  height: 30,
+                  bgcolor: "rgba(255,255,255,.88)",
+                  color: C.heading,
+                  boxShadow: "0 1px 4px rgba(0,0,0,.25)",
+                  opacity: 0,
+                  transition: "opacity .2s, background-color .2s",
+                  "&:hover": { bgcolor: "#fff" },
+                  "&:focus-visible": { opacity: 1 },
+                }}
+              >
+                {pas < 0 ? <ChevronLeftRounded fontSize="small" /> : <ChevronRightRounded fontSize="small" />}
+              </IconButton>
+            ))}
           {n > 1 && (
             <Stack direction="row" gap={0.6} sx={{ position: "absolute", left: 0, right: 0, bottom: colonne ? 8 : undefined, top: colonne ? undefined : 10, justifyContent: "center" }}>
               {pubs.map((p, k) => (

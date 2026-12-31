@@ -232,7 +232,14 @@ class Epreuve(Horodatage, Base):
     enseignant: Mapped[Enseignant | None] = relationship(lazy="joined")
     fichier: Mapped[Fichier] = relationship(lazy="joined")
     departement: Mapped[Departement] = relationship(lazy="joined")
-    corriges: Mapped[list["Corrige"]] = relationship(back_populates="epreuve", lazy="selectin", order_by="Corrige.id")
+    corriges: Mapped[list["Corrige"]] = relationship(
+        back_populates="epreuve",
+        lazy="selectin",
+        order_by="Corrige.id",
+        # Supprimer une épreuve supprime ses corrigés (sans tenter de vider epreuve_id)
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
 
 
 class Corrige(Horodatage, Base):
